@@ -337,27 +337,12 @@
             </Grid>
         </Grid>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,3,8,0">
-            <Button Width="46" Height="28" Margin="2,0" Background="#E617202B" BorderBrush="#66566A7D"
-                    BorderThickness="1" Cursor="Hand" Click="Minimize_Click" ToolTip="Minimise RPM Radar">
-                <TextBlock Text="−" FontSize="20" FontWeight="Light" Foreground="{DynamicResource AccentLightBrush}">
-                    <TextBlock.Effect><DropShadowEffect Color="{DynamicResource AccentBrush}" BlurRadius="13" ShadowDepth="0" Opacity="1"/></TextBlock.Effect>
-                </TextBlock>
-                <Button.Effect><DropShadowEffect Color="{DynamicResource AccentBrush}" BlurRadius="9" ShadowDepth="0" Opacity="0.35"/></Button.Effect>
-            </Button>
-            <Button Width="46" Height="28" Margin="2,0" Background="#E617202B" BorderBrush="#66566A7D"
-                    BorderThickness="1" Cursor="Hand" Click="Maximize_Click" ToolTip="Maximise or restore RPM Radar">
-                <TextBlock Text="□" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AccentLightBrush}">
-                    <TextBlock.Effect><DropShadowEffect Color="{DynamicResource AccentBrush}" BlurRadius="13" ShadowDepth="0" Opacity="1"/></TextBlock.Effect>
-                </TextBlock>
-                <Button.Effect><DropShadowEffect Color="{DynamicResource AccentBrush}" BlurRadius="9" ShadowDepth="0" Opacity="0.35"/></Button.Effect>
-            </Button>
-            <Button Width="46" Height="28" Margin="2,0" Background="#E6261018" BorderBrush="#CCFF4058"
-                    BorderThickness="1" Cursor="Hand" Click="Close_Click" ToolTip="Close RPM Radar">
-                <TextBlock Text="×" FontSize="20" FontWeight="Light" Foreground="#FFFF536A">
-                    <TextBlock.Effect><DropShadowEffect Color="#FFFF2948" BlurRadius="15" ShadowDepth="0" Opacity="1"/></TextBlock.Effect>
-                </TextBlock>
-                <Button.Effect><DropShadowEffect Color="#FFFF2948" BlurRadius="10" ShadowDepth="0" Opacity="0.55"/></Button.Effect>
-            </Button>
+            <Button Content="−" Width="46" Height="28" Margin="2,0" Background="#E617202B" Foreground="{DynamicResource AccentLightBrush}"
+                    BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" FontSize="18" Click="Minimize_Click" ToolTip="Minimise RPM Radar"/>
+            <Button Content="□" Width="46" Height="28" Margin="2,0" Background="#E617202B" Foreground="{DynamicResource AccentLightBrush}"
+                    BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" FontSize="13" Click="Maximize_Click" ToolTip="Maximise or restore RPM Radar"/>
+            <Button Content="×" Width="46" Height="28" Margin="2,0" Background="#E6261018" Foreground="#FFFF536A"
+                    BorderBrush="#CCFF4058" BorderThickness="1" FontSize="18" Click="Close_Click" ToolTip="Close RPM Radar"/>
         </StackPanel>
     </Grid>
 </Window>
