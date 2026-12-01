@@ -9,8 +9,12 @@
         <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
     </shell:WindowChrome.WindowChrome>
     <Window.Resources>
-        <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource AccentBrush}"/>
-        <SolidColorBrush x:Key="AccentSoftBrush" Color="#FF54151E"/>
+        <!-- Runtime theme brushes are replaced by ApplyTheme after window initialization. -->
+        <SolidColorBrush x:Key="AccentBrush" Color="#FFE21B2D"/>
+        <SolidColorBrush x:Key="AccentSoftBrush" Color="#5AE21B2D"/>
+        <SolidColorBrush x:Key="AccentDarkBrush" Color="#FF760E18"/>
+        <SolidColorBrush x:Key="AccentLightBrush" Color="#FFFF6878"/>
+        <SolidColorBrush x:Key="AccentTextBrush" Color="#FFFF6878"/>
         <SolidColorBrush x:Key="PanelBrush" Color="#FF151A20"/>
         <SolidColorBrush x:Key="MutedBrush" Color="#FF9AA6B2"/>
         <LinearGradientBrush x:Key="PanelGradient" StartPoint="0,0" EndPoint="0,1">
