@@ -5,10 +5,14 @@
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>iRacingRadar</AssemblyName>
+    <AssemblyName>RPMRadar</AssemblyName>
+    <ApplicationIcon>rpm-radar.ico</ApplicationIcon>
     <RootNamespace>iRacingRadar</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="rpm-radar.ico" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="SVappsLAB.iRacingTelemetrySDK" Version="2.6.0" />
     <PackageReference Include="System.Windows.Extensions" Version="10.0.0" />

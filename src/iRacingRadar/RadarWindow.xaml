@@ -1,7 +1,7 @@
 <Window x:Class="iRacingRadar.RadarWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="iRacing Radar" Width="390" Height="390"
+        Title="RPM Radar" Width="390" Height="390"
         WindowStyle="None" ResizeMode="CanResizeWithGrip"
         AllowsTransparency="True" Background="Transparent"
         Topmost="True" ShowInTaskbar="False">

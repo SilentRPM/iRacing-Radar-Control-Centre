@@ -20,6 +20,10 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Prepare RPM Radar application icon
+        shell: pwsh
+        run: [System.IO.File]::WriteAllBytes('src/iRacingRadar/rpm-radar.ico', [Convert]::FromBase64String((Get-Content 'src/iRacingRadar/rpm-radar.ico.b64' -Raw)))
+
       - name: Publish self-contained Windows x64 application
         shell: pwsh
         run: dotnet publish src/iRacingRadar/iRacingRadar.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish
@@ -28,7 +32,7 @@ jobs:
         shell: pwsh
         run: |
           Get-ChildItem -Force publish | Format-Table Name, Length
-          if (-not (Test-Path "publish\iRacingRadar.exe")) { throw "Expected publish\iRacingRadar.exe was not produced." }
+          if (-not (Test-Path "publish\RPMRadar.exe")) { throw "Expected publish\RPMRadar.exe was not produced." }
 
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
@@ -49,14 +53,14 @@ jobs:
       - name: Verify installer
         shell: pwsh
         run: |
-          $installer = "dist\iRacing-Radar-Setup.exe"
+          $installer = "dist\RPM-Radar-Setup.exe"
           if (-not (Test-Path $installer)) { throw "Installer output was not created." }
           Get-Item $installer | Format-List Name, Length
 
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
-          name: iRacing-Radar-Setup
-          path: dist/iRacing-Radar-Setup.exe
+          name: RPM-Radar-Setup
+          path: dist/RPM-Radar-Setup.exe
           if-no-files-found: error
           retention-days: 30
