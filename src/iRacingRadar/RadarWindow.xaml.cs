@@ -302,13 +302,40 @@ public partial class RadarWindow : Window
             var visibleCars = _snapshot.NearbyCars
                 .Where(car => Math.Abs(car.DeltaSeconds) <= _rangeSeconds)
                 .OrderBy(car => Math.Abs(car.DeltaSeconds))
-                .Take(12)
                 .ToList();
 
-            // Keep cars at similar longitudinal distances visually separate.
-            // Horizontal offsets here are only for legibility, not measured lane positions:
-            // the standard iRacing SDK does not expose each opponent's lateral world position.
-            var plottedCars = visibleCars
+            // CarLeftRight tells us how many cars iRacing's spotter sees alongside,
+            // but it does not identify their individual car indices. Match those
+            // side slots to the closest longitudinal opponents as a visual estimate.
+            var sideWindow = Math.Min(_rangeSeconds, 1.5);
+            var sideCandidates = visibleCars
+                .Where(car => Math.Abs(car.DeltaSeconds) <= sideWindow)
+                .OrderBy(car => Math.Abs(car.DeltaSeconds))
+                .ToList();
+            var sideCars = new List<(RadarCar Car, int Side)>();
+            var assigned = new HashSet<int>();
+
+            void AssignSideCars(int count, int side)
+            {
+                foreach (var car in sideCandidates.Where(car => !assigned.Contains(car.CarIndex)).Take(count))
+                {
+                    sideCars.Add((car, side));
+                    assigned.Add(car.CarIndex);
+                }
+            }
+
+            AssignSideCars(_snapshot.CarsLeft, -1);
+            AssignSideCars(_snapshot.CarsRight, 1);
+
+            foreach (var (car, side) in sideCars)
+            {
+                var x = cx + side * radius * 0.34;
+                var y = cy - Math.Clamp(car.DeltaSeconds / sideWindow, -1.0, 1.0) * radius * 0.34;
+                DrawOpponent(car, x, y, side < 0 ? "LEFT" : "RIGHT", true);
+            }
+
+            var longitudinalCars = visibleCars.Where(car => !assigned.Contains(car.CarIndex)).ToList();
+            var plottedCars = longitudinalCars
                 .Select((car, index) => new
                 {
                     Car = car,
@@ -322,7 +349,6 @@ public partial class RadarWindow : Window
                 var plotted = plottedCars[index];
                 var car = plotted.Car;
                 var y = plotted.Y;
-                var close = Math.Abs(car.DeltaSeconds) <= Math.Min(0.5, _rangeSeconds);
 
                 var sameBand = plottedCars
                     .Where(other => Math.Abs(other.Y - y) < 18)
@@ -331,26 +357,8 @@ public partial class RadarWindow : Window
                 var bandIndex = sameBand.FindIndex(other => other.Index == plotted.Index);
                 var xOffset = (bandIndex - (sameBand.Count - 1) / 2.0) * 18.0;
                 var x = Math.Clamp(cx + xOffset, cx - radius * 0.55, cx + radius * 0.55);
-
-                var dot = new Ellipse
-                {
-                    Width = 12,
-                    Height = 12,
-                    Fill = close ? Brushes.Orange : Brushes.LimeGreen,
-                    Stroke = Brushes.White,
-                    StrokeThickness = 0.8,
-                    ToolTip = $"Car #{car.CarNumber}: {Math.Abs(car.DeltaSeconds):0.00}s {(car.DeltaSeconds >= 0 ? "ahead" : "behind")}. Side position unavailable from standard telemetry."
-                };
-                Canvas.SetLeft(dot, x - dot.Width / 2);
-                Canvas.SetTop(dot, y - dot.Height / 2);
-                RadarCanvas.Children.Add(dot);
-
-                var direction = car.DeltaSeconds >= 0 ? "AHEAD" : "BEHIND";
-                var positionLabel = car.RacePosition > 0 ? $"P{car.RacePosition}" : "PIT/UNK";
-                var label = $"{positionLabel}  #{car.CarNumber}  {Math.Abs(car.DeltaSeconds):0.00}s {direction}";
-                var labelBrush = close ? Brushes.Orange : Brushes.White;
-                var labelY = y + (index % 2 == 0 ? -17 : 5);
-                AddText(label, x + 10, labelY, labelBrush, 9);
+                DrawOpponent(car, x, y, car.DeltaSeconds >= 0 ? "AHEAD" : "BEHIND",
+                    Math.Abs(car.DeltaSeconds) <= Math.Min(0.5, _rangeSeconds));
             }
 
             var player = new Border
@@ -388,6 +396,26 @@ public partial class RadarWindow : Window
             FooterText.Text = "WAITING FOR iRACING TELEMETRY";
             FooterText.Foreground = Brushes.Orange;
         }
+    }
+
+    private void DrawOpponent(RadarCar car, double x, double y, string direction, bool highlighted)
+    {
+        var dot = new Ellipse
+        {
+            Width = 12,
+            Height = 12,
+            Fill = highlighted ? Brushes.Orange : Brushes.LimeGreen,
+            Stroke = Brushes.White,
+            StrokeThickness = 0.8,
+            ToolTip = $"Car #{car.CarNumber}: {Math.Abs(car.DeltaSeconds):0.00}s {direction}. Side placement is estimated from iRacing spotter occupancy."
+        };
+        Canvas.SetLeft(dot, x - dot.Width / 2);
+        Canvas.SetTop(dot, y - dot.Height / 2);
+        RadarCanvas.Children.Add(dot);
+
+        var positionLabel = car.RacePosition > 0 ? $"P{car.RacePosition}" : "PIT/UNK";
+        var label = $"{positionLabel}  #{car.CarNumber}  {Math.Abs(car.DeltaSeconds):0.00}s {direction}";
+        AddText(label, x + 10, y - 7, highlighted ? Brushes.Orange : Brushes.White, 9);
     }
 
     private void DrawSideIndicator(double x, double y, string side, int count)
