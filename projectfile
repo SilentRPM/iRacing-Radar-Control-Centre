@@ -1,9 +1,0 @@
-{
-  "path": "/connector_76869538009648d5b282a4bb21c3d157/link_6b0f11ca149481918bbb215a9122cf96/create_file",
-  "args": {
-    "repository_full_name": "SilentRPM/iRacing-Radar-Control-Centre",
-    "path": "src/iRacingRadar/iRacingRadar.csproj",
-    "content": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>WinExe</OutputType>\n    <TargetFramework>net8.0-windows</TargetFramework>\n    <UseWPF>true</UseWPF>\n    <Nullable>enable</Nullable>\n    <ImplicitUsings>enable</ImplicitUsings>\n    <AssemblyName>iRacingRadar</AssemblyName>\n    <RootNamespace>iRacingRadar</RootNamespace>\n    <ApplicationManifest>app.manifest</ApplicationManifest>\n  </PropertyGroup>\n</Project>\n",
-    "message": "Add src/iRacingRadar/iRacingRadar.csproj"
-  }
-}
