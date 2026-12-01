@@ -51,7 +51,8 @@
 
     <Grid Background="{StaticResource CarbonBrush}" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
         <Rectangle Fill="#CC070A0F"/>
-        <Grid Margin="26,22,26,18">
+        <Border Height="34" Background="{DynamicResource AccentBrush}" VerticalAlignment="Top"/>
+        <Grid Margin="26,48,26,18">
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 
             <Grid Margin="0,0,0,20">
@@ -190,7 +191,7 @@
             </Grid>
         </Grid>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,3,8,0">
-            <Button Content="—" Width="42" Height="28" Background="Transparent" Foreground="#FFD7DEE6"
+            <Button Content="—" Width="42" Height="28" Background="{DynamicResource AccentBrush}" Foreground="White"
                     FontSize="14" FontWeight="Normal" Click="Minimize_Click"/>
             <Button Content="□" Width="42" Height="28" Background="Transparent" Foreground="#FFD7DEE6"
                     FontSize="12" FontWeight="Normal" Click="Maximize_Click"/>
