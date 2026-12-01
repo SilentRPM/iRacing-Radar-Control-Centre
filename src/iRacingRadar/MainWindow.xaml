@@ -12,10 +12,6 @@
             <GradientStop Color="#FF1B222B" Offset="0"/>
             <GradientStop Color="#FF10151B" Offset="1"/>
         </LinearGradientBrush>
-        <LinearGradientBrush x:Key="ButtonGradient" StartPoint="0,0" EndPoint="0,1">
-            <GradientStop Color="{Binding Source={StaticResource AccentBrush}, Path=Color}" Offset="0"/>
-            <GradientStop Color="#FF750D1B" Offset="1"/>
-        </LinearGradientBrush>
         <DrawingBrush x:Key="CarbonBrush" TileMode="Tile" Viewport="0,0,36,36" ViewportUnits="Absolute" Viewbox="0,0,36,36" ViewboxUnits="Absolute">
             <DrawingBrush.Drawing>
                 <DrawingGroup>
@@ -93,7 +89,7 @@
 
                 <Border Grid.Column="0" Background="#D9151B22" BorderBrush="#FF303A45" BorderThickness="1" CornerRadius="13" Padding="15">
                     <Border CornerRadius="9" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" Padding="13">
-                        <Border.Effect><DropShadowEffect Color="{DynamicResource AccentBrush}" BlurRadius="17" ShadowDepth="0" Opacity="0.18"/></Border.Effect>
+                        <Border.Effect><DropShadowEffect Color="#FFE21B2D" BlurRadius="17" ShadowDepth="0" Opacity="0.18"/></Border.Effect>
                         <Grid>
                             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                             <Grid>
@@ -167,7 +163,7 @@
                             </StackPanel>
                             <StackPanel Grid.Row="2">
                                 <Button x:Name="RadarToggleButton" Content="◉   SHOW RADAR OVERLAY" Click="ToggleRadar_Click" Height="48" Margin="0,12,0,12" FontSize="12">
-                                    <Button.Effect><DropShadowEffect Color="{DynamicResource AccentBrush}" BlurRadius="16" ShadowDepth="0" Opacity="0.35"/></Button.Effect>
+                                    <Button.Effect><DropShadowEffect Color="#FFE21B2D" BlurRadius="16" ShadowDepth="0" Opacity="0.35"/></Button.Effect>
                                 </Button>
                                 <TextBlock x:Name="StatusText" Text="Telemetry: not connected" Foreground="#FFFFC36B" FontSize="10" TextWrapping="Wrap"/>
                             </StackPanel>
