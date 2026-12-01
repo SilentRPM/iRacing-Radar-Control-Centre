@@ -1,0 +1,80 @@
+<Window x:Class="iRacingRadar.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="iRacing Radar Control Centre"
+        Width="900" Height="650" MinWidth="780" MinHeight="580"
+        WindowStartupLocation="CenterScreen"
+        Background="#FF101318" Foreground="#FFF2F5F8">
+    <Grid Margin="26">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="iRACING RADAR" FontSize="28" FontWeight="Bold" Foreground="#FF30BCEB"/>
+            <TextBlock Text="CONTROL CENTRE" FontSize="12" Foreground="#FF98A6B6" Margin="1,2,0,0"/>
+            <TextBlock Text="Traffic awareness for your cockpit." FontSize="14" Foreground="#FFBAC4D0" Margin="0,13,0,0"/>
+        </StackPanel>
+
+        <Grid Grid.Row="1" Margin="0,24,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.1*"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="0.9*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="#FF1B2028" CornerRadius="12" Padding="22">
+                <StackPanel>
+                    <TextBlock Text="RADAR PREVIEW" FontSize="12" FontWeight="Bold" Foreground="#FF30BCEB"/>
+                    <Grid Height="350" Margin="0,16,0,0" Background="#FF0D1117">
+                        <Ellipse Width="270" Height="270" Stroke="#FF43505E" StrokeThickness="1.4"/>
+                        <Ellipse Width="185" Height="185" Stroke="#FF35414E" StrokeThickness="1"/>
+                        <Ellipse Width="95" Height="95" Stroke="#FF35414E" StrokeThickness="1"/>
+                        <Border Width="1" Background="#FF293441"/>
+                        <Border Height="1" Background="#FF293441"/>
+                        <TextBlock Text="FRONT" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,12,0,0" Foreground="#FF8B98A7" FontSize="10"/>
+                        <TextBlock Text="REAR" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,12" Foreground="#FF8B98A7" FontSize="10"/>
+                        <Border Width="23" Height="34" Background="#FF30BCEB" CornerRadius="5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Ellipse Width="17" Height="25" Fill="#FFFFB547" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="92,0,0,0"/>
+                        <Ellipse Width="17" Height="25" Fill="#FF46D18C" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,84,100,0"/>
+                        <TextBlock Text="YOU" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,48,0,0" FontSize="9" FontWeight="Bold"/>
+                    </Grid>
+                    <TextBlock Text="Illustrative preview. Live car positions will appear after telemetry is connected."
+                               TextWrapping="Wrap" Foreground="#FF8996A5" FontSize="11" Margin="0,12,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="2" Background="#FF1B2028" CornerRadius="12" Padding="22">
+                <StackPanel>
+                    <TextBlock Text="OVERLAY SETTINGS" FontSize="12" FontWeight="Bold" Foreground="#FF30BCEB"/>
+
+                    <TextBlock Text="Radar range" Margin="0,20,0,6" Foreground="#FFB9C4D0"/>
+                    <ComboBox x:Name="RangeCombo" SelectedIndex="1" Height="32">
+                        <ComboBoxItem Content="10 metres"/>
+                        <ComboBoxItem Content="20 metres"/>
+                        <ComboBoxItem Content="30 metres"/>
+                        <ComboBoxItem Content="50 metres"/>
+                    </ComboBox>
+
+                    <TextBlock Text="Radar size" Margin="0,18,0,6" Foreground="#FFB9C4D0"/>
+                    <Slider x:Name="SizeSlider" Minimum="220" Maximum="440" Value="340"/>
+
+                    <TextBlock Text="Window opacity" Margin="0,18,0,6" Foreground="#FFB9C4D0"/>
+                    <Slider x:Name="OpacitySlider" Minimum="40" Maximum="100" Value="90"/>
+
+                    <CheckBox x:Name="TopmostCheck" Content="Keep radar always on top" IsChecked="True" Margin="0,20,0,0"/>
+                    <CheckBox x:Name="LeftAlertCheck" Content="Left-side proximity alerts" IsChecked="True" Margin="0,12,0,0"/>
+                    <CheckBox x:Name="RightAlertCheck" Content="Right-side proximity alerts" IsChecked="True" Margin="0,10,0,0"/>
+
+                    <Button Content="Open radar overlay" Click="OpenRadar_Click" Height="42" Margin="0,25,0,0"
+                            Background="#FF30BCEB" Foreground="#FF071018" FontWeight="Bold" BorderThickness="0"/>
+                    <TextBlock x:Name="StatusText" Text="Telemetry: not connected" Foreground="#FFFFC36B"
+                               Margin="0,14,0,0" FontSize="11" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+        <TextBlock Grid.Row="2" Text="SILENTRPM  •  DEVELOPMENT BUILD" Foreground="#FF657282" FontSize="10"/>
+    </Grid>
+</Window>
