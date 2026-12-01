@@ -50,8 +50,7 @@ public partial class MainWindow : Window
             TopmostCheck.IsChecked == true,
             LeftAlertCheck.IsChecked == true,
             RightAlertCheck.IsChecked == true,
-            FrontVolumeSlider.Value / 100.0, RearVolumeSlider.Value / 100.0,
-            LeftVolumeSlider.Value / 100.0, RightVolumeSlider.Value / 100.0);
+            RearVolumeSlider.Value / 100.0, LeftVolumeSlider.Value / 100.0, RightVolumeSlider.Value / 100.0);
 
         if (_radar.IsVisible)
         {
@@ -75,19 +74,17 @@ public partial class MainWindow : Window
     {
         // WPF can raise ValueChanged while InitializeComponent is still creating
         // named controls. Wait until every slider and label has been initialized.
-        if (FrontVolumeText is null || RearVolumeText is null || LeftVolumeText is null || RightVolumeText is null ||
-            FrontVolumeSlider is null || RearVolumeSlider is null || LeftVolumeSlider is null || RightVolumeSlider is null)
+        if (RearVolumeText is null || LeftVolumeText is null || RightVolumeText is null ||
+            RearVolumeSlider is null || LeftVolumeSlider is null || RightVolumeSlider is null)
             return;
 
-        FrontVolumeText.Text = $"{FrontVolumeSlider.Value:0}%";
         RearVolumeText.Text = $"{RearVolumeSlider.Value:0}%";
         LeftVolumeText.Text = $"{LeftVolumeSlider.Value:0}%";
         RightVolumeText.Text = $"{RightVolumeSlider.Value:0}%";
         if (_radar?.IsVisible == true)
             _radar.Configure(GetSelectedRange(), SizeSlider.Value, OpacitySlider.Value / 100.0,
                 TopmostCheck.IsChecked == true, LeftAlertCheck.IsChecked == true, RightAlertCheck.IsChecked == true,
-                FrontVolumeSlider.Value / 100.0, RearVolumeSlider.Value / 100.0,
-                LeftVolumeSlider.Value / 100.0, RightVolumeSlider.Value / 100.0);
+                RearVolumeSlider.Value / 100.0, LeftVolumeSlider.Value / 100.0, RightVolumeSlider.Value / 100.0);
     }
 
     private double GetSelectedRange()
