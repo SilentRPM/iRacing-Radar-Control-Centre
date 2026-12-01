@@ -54,11 +54,13 @@ public partial class MainWindow : Window
 
         if (_radar.IsVisible)
         {
+            _radar.SetAlertsEnabled(false);
             _radar.Hide();
             RadarToggleButton.Content = "Show radar overlay";
         }
         else
         {
+            _radar.SetAlertsEnabled(true);
             _radar.Show();
             _radar.Activate();
             RadarToggleButton.Content = "Hide radar overlay";
