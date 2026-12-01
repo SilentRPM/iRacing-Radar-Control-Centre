@@ -72,8 +72,6 @@
 
                     <Expander Header="ALERT VOLUME" IsExpanded="True" Margin="0,18,0,0" Foreground="#FF30BCEB">
                         <StackPanel Margin="0,10,0,0">
-                            <TextBlock Text="Front warning" Foreground="#FFB9C4D0"/>
-                            <DockPanel Margin="0,2,0,8"><TextBlock x:Name="FrontVolumeText" Text="55%" Width="42" DockPanel.Dock="Right" TextAlignment="Right"/><Slider x:Name="FrontVolumeSlider" Minimum="0" Maximum="100" Value="55" ValueChanged="VolumeSlider_ValueChanged"/></DockPanel>
                             <TextBlock Text="Rear warning" Foreground="#FFB9C4D0"/>
                             <DockPanel Margin="0,2,0,8"><TextBlock x:Name="RearVolumeText" Text="55%" Width="42" DockPanel.Dock="Right" TextAlignment="Right"/><Slider x:Name="RearVolumeSlider" Minimum="0" Maximum="100" Value="55" ValueChanged="VolumeSlider_ValueChanged"/></DockPanel>
                             <TextBlock Text="Left-side warning" Foreground="#FFB9C4D0"/>
