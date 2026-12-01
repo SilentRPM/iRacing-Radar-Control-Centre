@@ -1,6 +1,9 @@
+using System.IO;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Shapes;
 
 namespace iRacingRadar;
 
@@ -8,10 +11,41 @@ public partial class MainWindow : Window
 {
     private readonly TelemetryService _telemetry;
     private RadarWindow? _radar;
+    private readonly string _settingsPath = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+        "SilentRPM", "iRacingRadar", "settings.json");
+    private UserSettings _settings = new();
+    private bool _loadingSettings;
+    private Color _radarColor = Color.FromRgb(48, 188, 235);
+
+    private sealed class UserSettings
+    {
+        public int ThemeIndex { get; set; }
+        public int RadarColorIndex { get; set; }
+        public string CustomRadarColor { get; set; } = "#A855F7";
+    }
+
+    private static readonly Color[] ThemeColors =
+    {
+        Color.FromRgb(226, 27, 45), Color.FromRgb(0, 153, 255),
+        Color.FromRgb(224, 165, 35), Color.FromRgb(190, 198, 207)
+    };
+
+    private static readonly Color[] RadarColors =
+    {
+        Color.FromRgb(226, 27, 45), Color.FromRgb(0, 153, 255),
+        Color.FromRgb(255, 190, 55), Color.FromRgb(190, 198, 207),
+        Color.FromRgb(55, 205, 125), Color.FromRgb(168, 85, 247),
+        Colors.White
+    };
 
     public MainWindow()
     {
         InitializeComponent();
+        LoadSettings();
+        ApplyTheme();
+        ApplyRadarColor();
+        BuildRadarPreview();
 
         _telemetry = new TelemetryService();
         _telemetry.StatusChanged += status =>
@@ -26,74 +60,196 @@ public partial class MainWindow : Window
             }));
         };
         _telemetry.SnapshotUpdated += snapshot =>
-            Dispatcher.BeginInvoke(new Action(() => _radar?.SetSnapshot(snapshot)));
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                _radar?.SetSnapshot(snapshot);
+                BuildRadarPreview(snapshot.PlayerRacePosition);
+            }));
+    }
+
+    private void LoadSettings()
+    {
+        try
+        {
+            if (File.Exists(_settingsPath))
+                _settings = JsonSerializer.Deserialize<UserSettings>(File.ReadAllText(_settingsPath)) ?? new();
+        }
+        catch { _settings = new(); }
+
+        _loadingSettings = true;
+        ThemeCombo.SelectedIndex = Math.Clamp(_settings.ThemeIndex, 0, 3);
+        RadarColorCombo.SelectedIndex = Math.Clamp(_settings.RadarColorIndex, 0, 7);
+        CustomRadarColorText.Text = _settings.CustomRadarColor;
+        _loadingSettings = false;
+    }
+
+    private void SaveSettings()
+    {
+        try
+        {
+            _settings.ThemeIndex = Math.Clamp(ThemeCombo.SelectedIndex, 0, 3);
+            _settings.RadarColorIndex = Math.Clamp(RadarColorCombo.SelectedIndex, 0, 7);
+            _settings.CustomRadarColor = CustomRadarColorText.Text;
+            Directory.CreateDirectory(Path.GetDirectoryName(_settingsPath)!);
+            File.WriteAllText(_settingsPath, JsonSerializer.Serialize(_settings));
+        }
+        catch { /* A settings-file failure must not interrupt radar operation. */ }
+    }
+
+    private void ApplyTheme()
+    {
+        var color = ThemeColors[Math.Clamp(ThemeCombo.SelectedIndex, 0, 3)];
+        Resources["AccentBrush"] = new SolidColorBrush(color);
+        Resources["AccentSoftBrush"] = new SolidColorBrush(Color.FromArgb(90, color.R, color.G, color.B));
+    }
+
+    private void ApplyRadarColor()
+    {
+        var index = RadarColorCombo.SelectedIndex;
+        if (index >= 0 && index < RadarColors.Length)
+            _radarColor = RadarColors[index];
+        else if (index == 7 && TryParseColor(CustomRadarColorText.Text, out var custom))
+            _radarColor = custom;
+
+        BuildRadarPreview();
+        _radar?.SetRadarColor(_radarColor);
+    }
+
+    private static bool TryParseColor(string value, out Color color)
+    {
+        try
+        {
+            var text = value.Trim();
+            if (!text.StartsWith("#", StringComparison.Ordinal)) text = "#" + text;
+            color = (Color)ColorConverter.ConvertFromString(text)!;
+            return text.Length == 7 || text.Length == 9;
+        }
+        catch { color = Colors.White; return false; }
+    }
+
+    private void ThemeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loadingSettings || ThemeCombo is null || ThemeCombo.SelectedIndex < 0) return;
+        ApplyTheme();
+        SaveSettings();
+    }
+
+    private void RadarColorCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loadingSettings || RadarColorCombo is null || RadarColorCombo.SelectedIndex < 0) return;
+        ApplyRadarColor();
+        SaveSettings();
+    }
+
+    private void ApplyCustomColor_Click(object sender, RoutedEventArgs e)
+    {
+        if (!TryParseColor(CustomRadarColorText.Text, out var color))
+        {
+            MessageBox.Show("Please enter a valid hex colour, for example #A855F7.", "Invalid radar colour",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        _radarColor = color;
+        _loadingSettings = true;
+        RadarColorCombo.SelectedIndex = 7;
+        _loadingSettings = false;
+        BuildRadarPreview();
+        _radar?.SetRadarColor(_radarColor);
+        SaveSettings();
+    }
+
+    private void BuildRadarPreview(int playerPosition = 0)
+    {
+        if (PreviewCanvas is null) return;
+        PreviewCanvas.Children.Clear();
+        const double cx = 170, cy = 170, radius = 145;
+        var accent = new SolidColorBrush(_radarColor);
+        void Circle(double r, double opacity)
+        {
+            var circle = new Ellipse { Width = r * 2, Height = r * 2,
+                Stroke = new SolidColorBrush(Color.FromArgb((byte)(opacity * 255), _radarColor.R, _radarColor.G, _radarColor.B)),
+                StrokeThickness = 1.2 };
+            Canvas.SetLeft(circle, cx - r); Canvas.SetTop(circle, cy - r); PreviewCanvas.Children.Add(circle);
+        }
+        Circle(radius, .65); Circle(radius * .68, .48); Circle(radius * .36, .38);
+        var horizontal = new Line { X1 = cx - radius, X2 = cx + radius, Y1 = cy, Y2 = cy,
+            Stroke = new SolidColorBrush(Color.FromArgb(110, _radarColor.R, _radarColor.G, _radarColor.B)), StrokeThickness = 1 };
+        var vertical = new Line { X1 = cx, X2 = cx, Y1 = cy - radius, Y2 = cy + radius,
+            Stroke = horizontal.Stroke, StrokeThickness = 1 };
+        PreviewCanvas.Children.Add(horizontal); PreviewCanvas.Children.Add(vertical);
+        void Label(string text, double x, double y)
+        {
+            var block = new TextBlock { Text = text, Foreground = Brushes.LightGray, FontSize = 9, FontWeight = FontWeights.SemiBold };
+            block.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            Canvas.SetLeft(block, x - block.DesiredSize.Width / 2); Canvas.SetTop(block, y); PreviewCanvas.Children.Add(block);
+        }
+        Label("FRONT", cx, 10); Label("REAR", cx, 312); Label("LEFT", 18, cy + 12); Label("RIGHT", 322, cy + 12);
+        var left = new Ellipse { Width = 8, Height = 8, Fill = Brushes.DimGray, Stroke = Brushes.Gray };
+        Canvas.SetLeft(left, cx - radius * .72 - 4); Canvas.SetTop(left, cy - 4); PreviewCanvas.Children.Add(left);
+        var right = new Ellipse { Width = 8, Height = 8, Fill = Brushes.DimGray, Stroke = Brushes.Gray };
+        Canvas.SetLeft(right, cx + radius * .72 - 4); Canvas.SetTop(right, cy - 4); PreviewCanvas.Children.Add(right);
+        var opponentA = new Ellipse { Width = 12, Height = 12, Fill = Brushes.LimeGreen, Stroke = Brushes.White, StrokeThickness = .8 };
+        Canvas.SetLeft(opponentA, cx + 78); Canvas.SetTop(opponentA, cy - 96); PreviewCanvas.Children.Add(opponentA);
+        var opponentB = new Ellipse { Width = 12, Height = 12, Fill = Brushes.Orange, Stroke = Brushes.White, StrokeThickness = .8 };
+        Canvas.SetLeft(opponentB, cx - 112); Canvas.SetTop(opponentB, cy - 7); PreviewCanvas.Children.Add(opponentB);
+        var player = new Border { Width = 22, Height = 30, Background = accent, BorderBrush = Brushes.White,
+            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5) };
+        Canvas.SetLeft(player, cx - 11); Canvas.SetTop(player, cy - 15); PreviewCanvas.Children.Add(player);
+        var you = new TextBlock { Text = playerPosition > 0 ? $"YOU • P{playerPosition}" : "YOU • P0",
+            Foreground = Brushes.White, FontSize = 9, FontWeight = FontWeights.Bold };
+        you.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        Canvas.SetLeft(you, cx - you.DesiredSize.Width / 2); Canvas.SetTop(you, cy + 22); PreviewCanvas.Children.Add(you);
     }
 
     private void ToggleRadar_Click(object sender, RoutedEventArgs e)
     {
-        var range = GetSelectedRange();
-
         if (_radar is null)
         {
             _radar = new RadarWindow();
-            _radar.Closed += (_, _) =>
-            {
-                _radar = null;
-                RadarToggleButton.Content = "Show radar overlay";
-            };
+            _radar.Closed += (_, _) => { _radar = null; RadarToggleButton.Content = "SHOW RADAR OVERLAY"; };
         }
-
-        _radar.Configure(
-            range,
-            SizeSlider.Value,
-            OpacitySlider.Value / 100.0,
-            TopmostCheck.IsChecked == true,
-            LeftAlertCheck.IsChecked == true,
-            RightAlertCheck.IsChecked == true,
-            RearVolumeSlider.Value / 100.0, LeftVolumeSlider.Value / 100.0, RightVolumeSlider.Value / 100.0,
-            BlueFlagAlertCheck.IsChecked == true, BlueFlagVolumeSlider.Value / 100.0);
-
+        ConfigureRadar();
         if (_radar.IsVisible)
         {
             _radar.SetAlertsEnabled(false);
             _radar.Hide();
-            RadarToggleButton.Content = "Show radar overlay";
+            RadarToggleButton.Content = "SHOW RADAR OVERLAY";
         }
         else
         {
             _radar.SetAlertsEnabled(true);
             _radar.Show();
             _radar.Activate();
-            RadarToggleButton.Content = "Hide radar overlay";
+            RadarToggleButton.Content = "HIDE RADAR OVERLAY";
             _telemetry.Start();
             StatusText.Text = "Starting telemetry connection…";
             StatusText.Foreground = Brushes.LightGoldenrodYellow;
         }
     }
 
+    private void ConfigureRadar()
+    {
+        _radar?.Configure(GetSelectedRange(), SizeSlider.Value, OpacitySlider.Value / 100.0,
+            TopmostCheck.IsChecked == true, LeftAlertCheck.IsChecked == true, RightAlertCheck.IsChecked == true,
+            RearVolumeSlider.Value / 100.0, LeftVolumeSlider.Value / 100.0, RightVolumeSlider.Value / 100.0,
+            BlueFlagAlertCheck.IsChecked == true, BlueFlagVolumeSlider.Value / 100.0, _radarColor);
+    }
+
     private void VolumeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        // WPF can raise ValueChanged while InitializeComponent is still creating
-        // named controls. Wait until every slider and label has been initialized.
         if (RearVolumeText is null || LeftVolumeText is null || RightVolumeText is null ||
             RearVolumeSlider is null || LeftVolumeSlider is null || RightVolumeSlider is null ||
-            BlueFlagVolumeText is null || BlueFlagVolumeSlider is null)
-            return;
-
+            BlueFlagVolumeText is null || BlueFlagVolumeSlider is null) return;
         RearVolumeText.Text = $"{RearVolumeSlider.Value:0}%";
         LeftVolumeText.Text = $"{LeftVolumeSlider.Value:0}%";
         RightVolumeText.Text = $"{RightVolumeSlider.Value:0}%";
         BlueFlagVolumeText.Text = $"{BlueFlagVolumeSlider.Value:0}%";
-        if (_radar?.IsVisible == true)
-            _radar.Configure(GetSelectedRange(), SizeSlider.Value, OpacitySlider.Value / 100.0,
-                TopmostCheck.IsChecked == true, LeftAlertCheck.IsChecked == true, RightAlertCheck.IsChecked == true,
-                RearVolumeSlider.Value / 100.0, LeftVolumeSlider.Value / 100.0, RightVolumeSlider.Value / 100.0,
-                BlueFlagAlertCheck.IsChecked == true, BlueFlagVolumeSlider.Value / 100.0);
+        if (_radar?.IsVisible == true) ConfigureRadar();
     }
 
     private void BlueFlagAlertCheck_Changed(object sender, RoutedEventArgs e)
     {
-        if (BlueFlagAlertCheck is null || BlueFlagVolumeSlider is null || _radar is null) return;
+        if (BlueFlagAlertCheck is null || _radar is null) return;
         _radar.SetBlueFlagAlertEnabled(BlueFlagAlertCheck.IsChecked == true);
     }
 

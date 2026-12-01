@@ -22,6 +22,7 @@ public partial class RadarWindow : Window
     private bool _alertsEnabled;
     private bool _wasLeftSide;
     private bool _wasRightSide;
+    private Color _radarColor = Color.FromRgb(48, 188, 235);
     private SoundPlayer _leftSideSound = CreateSidePattern(430, new[] { 130 }, 570, 0.16);
     private SoundPlayer _rightSideSound = CreateSidePattern(720, new[] { 75, 75 }, 440, 0.16);
     private SoundPlayer _leftClearSound = CreateTone(900, 90, 0.08, false);
@@ -47,11 +48,12 @@ public partial class RadarWindow : Window
 
     public void Configure(double rangeSeconds, double size, double opacity, bool topmost,
         bool leftAlerts, bool rightAlerts, double rearVolume, double leftVolume, double rightVolume,
-        bool blueFlagAlertEnabled, double blueFlagVolume)
+        bool blueFlagAlertEnabled, double blueFlagVolume, Color radarColor)
     {
         _rangeSeconds = Math.Clamp(rangeSeconds, 0.25, 5.0);
         _leftAlerts = leftAlerts;
         _rightAlerts = rightAlerts;
+        _radarColor = radarColor;
         _blueFlagAlertEnabled = blueFlagAlertEnabled;
         _blueFlagVoice.Volume = (int)Math.Round(Math.Clamp(blueFlagVolume, 0, 1) * 100);
         UpdateSoundVolumes(rearVolume, leftVolume, rightVolume);
@@ -60,6 +62,12 @@ public partial class RadarWindow : Window
         Opacity = Math.Clamp(opacity, 0.4, 1.0);
         Topmost = topmost;
         Title = $"iRacing Radar • {_rangeSeconds:0.##}s";
+        DrawRadar();
+    }
+
+    public void SetRadarColor(Color color)
+    {
+        _radarColor = color;
         DrawRadar();
     }
 
@@ -109,26 +117,16 @@ public partial class RadarWindow : Window
 
         if (!_alertsEnabled)
         {
-            _wasLeftOccupied = left;
-            _wasRightOccupied = right;
-            _wasClose = ahead;
+            _wasLeftOccupied = left; _wasRightOccupied = right; _wasClose = ahead;
             _hasPreviousSnapshot = true;
             return;
         }
-
         if (_blueFlagAlertEnabled && blueFlag && !_wasBlueFlag) SpeakBlueFlag();
-
-        if (_hasPreviousSnapshot && behind && !_wasCloseBehind)
-            PlayPattern(_behindSound);
-
+        if (_hasPreviousSnapshot && behind && !_wasCloseBehind) PlayPattern(_behindSound);
         SetSideSound(_leftSideSound, _leftClearSound, _leftAlerts && left, ref _wasLeftSide);
         SetSideSound(_rightSideSound, _rightClearSound, _rightAlerts && right, ref _wasRightSide);
-
-        _wasCloseBehind = behind;
-        _wasBlueFlag = blueFlag;
-        _wasLeftOccupied = left;
-        _wasRightOccupied = right;
-        _wasClose = ahead;
+        _wasCloseBehind = behind; _wasBlueFlag = blueFlag;
+        _wasLeftOccupied = left; _wasRightOccupied = right; _wasClose = ahead;
         _hasPreviousSnapshot = true;
     }
 
@@ -154,42 +152,24 @@ public partial class RadarWindow : Window
         else if (!active && wasActive)
         {
             player.Stop();
-            try { clearSound.Play(); }
-            catch (InvalidOperationException) { }
+            try { clearSound.Play(); } catch (InvalidOperationException) { }
         }
         wasActive = active;
     }
 
     private void SpeakBlueFlag()
     {
-        try
-        {
-            _blueFlagVoice.SpeakAsyncCancelAll();
-            _blueFlagVoice.SpeakAsync("Blue flag");
-        }
+        try { _blueFlagVoice.SpeakAsyncCancelAll(); _blueFlagVoice.SpeakAsync("Blue flag"); }
         catch (InvalidOperationException) { }
     }
-
-    private void PlayPattern(SoundPlayer player)
-    {
-        try { player.Play(); }
-        catch (InvalidOperationException) { }
-    }
-
-    private void StopAllSounds()
-    {
-        _leftSideSound.Stop();
-        _rightSideSound.Stop();
-        _behindSound.Stop();
-    }
+    private void PlayPattern(SoundPlayer player) { try { player.Play(); } catch (InvalidOperationException) { } }
+    private void StopAllSounds() { _leftSideSound.Stop(); _rightSideSound.Stop(); _behindSound.Stop(); }
 
     private static SoundPlayer CreateTone(int frequency, int durationMs, double volume, bool repeating)
     {
-        var sampleRate = 22050;
-        var onSamples = sampleRate * durationMs / 1000;
+        var sampleRate = 22050; var onSamples = sampleRate * durationMs / 1000;
         var offSamples = repeating ? sampleRate * 130 / 1000 : 0;
-        var samples = onSamples + offSamples;
-        var data = new byte[samples * 2];
+        var data = new byte[(onSamples + offSamples) * 2];
         var amplitude = (short)(short.MaxValue * Math.Clamp(volume, 0, 1));
         for (var i = 0; i < onSamples; i++)
         {
@@ -205,8 +185,7 @@ public partial class RadarWindow : Window
         var pulseSamples = pulseDurationsMs.Select(ms => sampleRate * ms / 1000).ToArray();
         var intraGapSamples = sampleRate * 75 / 1000;
         var cycleGapSamples = sampleRate * cycleGapMs / 1000;
-        var toneSamples = pulseSamples.Sum();
-        var totalSamples = toneSamples + intraGapSamples * Math.Max(0, pulseSamples.Length - 1) + cycleGapSamples;
+        var totalSamples = pulseSamples.Sum() + intraGapSamples * Math.Max(0, pulseSamples.Length - 1) + cycleGapSamples;
         var data = new byte[totalSamples * 2];
         var amplitude = (short)(short.MaxValue * Math.Clamp(volume, 0, 1));
         var offset = 0;
@@ -218,17 +197,14 @@ public partial class RadarWindow : Window
                 var sample = (short)(amplitude * envelope * Math.Sin(2 * Math.PI * frequency * i / sampleRate));
                 BitConverter.GetBytes(sample).CopyTo(data, offset++ * 2);
             }
-            offset += intraGapSamples;
+            if (count != pulseSamples[^1]) offset += intraGapSamples;
         }
-        // Remove the unused gap after the final pulse from the offset calculation.
         return CreateLoadedPlayer(data, sampleRate);
     }
 
     private static SoundPlayer CreatePattern(int frequency, int count, int beepMs, int gapMs, double volume)
     {
-        var sampleRate = 22050;
-        var beepSamples = sampleRate * beepMs / 1000;
-        var gapSamples = sampleRate * gapMs / 1000;
+        var sampleRate = 22050; var beepSamples = sampleRate * beepMs / 1000; var gapSamples = sampleRate * gapMs / 1000;
         var data = new byte[(beepSamples * count + gapSamples * (count - 1)) * 2];
         var amplitude = (short)(short.MaxValue * Math.Clamp(volume, 0, 1));
         for (var beep = 0; beep < count; beep++)
@@ -243,259 +219,137 @@ public partial class RadarWindow : Window
     private static SoundPlayer CreateLoadedPlayer(byte[] pcm, int sampleRate)
     {
         var stream = new MemoryStream(BuildWave(pcm, sampleRate));
-        var player = new SoundPlayer(stream);
-        player.Load();
-        return player;
+        var player = new SoundPlayer(stream); player.Load(); return player;
     }
 
     private static byte[] BuildWave(byte[] pcm, int sampleRate)
     {
-        using var stream = new MemoryStream();
-        using var writer = new BinaryWriter(stream);
-        writer.Write(System.Text.Encoding.ASCII.GetBytes("RIFF"));
-        writer.Write(36 + pcm.Length);
-        writer.Write(System.Text.Encoding.ASCII.GetBytes("WAVEfmt "));
-        writer.Write(16);
-        writer.Write((short)1);
-        writer.Write((short)1);
-        writer.Write(sampleRate);
-        writer.Write(sampleRate * 2);
-        writer.Write((short)2);
-        writer.Write((short)16);
-        writer.Write(System.Text.Encoding.ASCII.GetBytes("data"));
-        writer.Write(pcm.Length);
-        writer.Write(pcm);
-        writer.Flush();
-        return stream.ToArray();
+        using var stream = new MemoryStream(); using var writer = new BinaryWriter(stream);
+        writer.Write(System.Text.Encoding.ASCII.GetBytes("RIFF")); writer.Write(36 + pcm.Length);
+        writer.Write(System.Text.Encoding.ASCII.GetBytes("WAVEfmt ")); writer.Write(16); writer.Write((short)1);
+        writer.Write((short)1); writer.Write(sampleRate); writer.Write(sampleRate * 2); writer.Write((short)2);
+        writer.Write((short)16); writer.Write(System.Text.Encoding.ASCII.GetBytes("data")); writer.Write(pcm.Length);
+        writer.Write(pcm); writer.Flush(); return stream.ToArray();
     }
 
     private void RadarCanvas_SizeChanged(object sender, SizeChangedEventArgs e) => DrawRadar();
 
     private void DrawRadar()
     {
-        if (RadarCanvas is null)
-            return;
-
-        var width = RadarCanvas.ActualWidth;
-        var height = RadarCanvas.ActualHeight;
-        if (width < 60 || height < 60)
-            return;
-
+        if (RadarCanvas is null) return;
+        var width = RadarCanvas.ActualWidth; var height = RadarCanvas.ActualHeight;
+        if (width < 60 || height < 60) return;
         RadarCanvas.Children.Clear();
-        var cx = width / 2;
-        var cy = height / 2;
-        var radius = Math.Max(30, Math.Min(width, height) * 0.40);
-
-        AddCircle(cx, cy, radius * 1.00, "#FF40505E", 1.2);
-        AddCircle(cx, cy, radius * 0.68, "#FF35414E", 1.0);
-        AddCircle(cx, cy, radius * 0.36, "#FF35414E", 1.0);
-        AddLine(cx - radius, cy, cx + radius, cy, "#FF34414E");
-        AddLine(cx, cy - radius, cx, cy + radius, "#FF34414E");
-        AddText("FRONT", cx, cy - radius - 1, Brushes.LightGray, 9, centered: true);
-        AddText("REAR", cx, cy + radius - 13, Brushes.LightGray, 9, centered: true);
+        var cx = width / 2; var cy = height / 2; var radius = Math.Max(30, Math.Min(width, height) * 0.40);
+        var accent = new SolidColorBrush(_radarColor);
+        var ring = new SolidColorBrush(Color.FromArgb(150, _radarColor.R, _radarColor.G, _radarColor.B));
+        var fine = new SolidColorBrush(Color.FromArgb(100, _radarColor.R, _radarColor.G, _radarColor.B));
+        AddCircle(cx, cy, radius, ring, 1.2); AddCircle(cx, cy, radius * .68, fine, 1); AddCircle(cx, cy, radius * .36, fine, 1);
+        AddLine(cx - radius, cy, cx + radius, cy, fine); AddLine(cx, cy - radius, cx, cy + radius, fine);
+        AddText("FRONT", cx, cy - radius - 1, Brushes.LightGray, 9, true);
+        AddText("REAR", cx, cy + radius - 13, Brushes.LightGray, 9, true);
 
         if (_snapshot is not null)
         {
-            DrawSideIndicator(cx - radius * 0.72, cy, "LEFT", _snapshot.CarsLeft);
-            DrawSideIndicator(cx + radius * 0.72, cy, "RIGHT", _snapshot.CarsRight);
-
-            var visibleCars = _snapshot.NearbyCars
-                .Where(car => Math.Abs(car.DeltaSeconds) <= _rangeSeconds)
-                .OrderBy(car => Math.Abs(car.DeltaSeconds))
-                .ToList();
-
-            // CarLeftRight tells us how many cars iRacing's spotter sees alongside,
-            // but it does not identify their individual car indices. Match those
-            // side slots to the closest longitudinal opponents as a visual estimate.
+            DrawSideIndicator(cx - radius * .72, cy, "LEFT", _snapshot.CarsLeft);
+            DrawSideIndicator(cx + radius * .72, cy, "RIGHT", _snapshot.CarsRight);
+            var visibleCars = _snapshot.NearbyCars.Where(car => Math.Abs(car.DeltaSeconds) <= _rangeSeconds)
+                .OrderBy(car => Math.Abs(car.DeltaSeconds)).ToList();
             var sideWindow = Math.Min(_rangeSeconds, 1.5);
-            var sideCandidates = visibleCars
-                .Where(car => Math.Abs(car.DeltaSeconds) <= sideWindow)
-                .OrderBy(car => Math.Abs(car.DeltaSeconds))
-                .ToList();
-            var sideCars = new List<(RadarCar Car, int Side)>();
-            var assigned = new HashSet<int>();
-
+            var sideCandidates = visibleCars.Where(car => Math.Abs(car.DeltaSeconds) <= sideWindow)
+                .OrderBy(car => Math.Abs(car.DeltaSeconds)).ToList();
+            var sideCars = new List<(RadarCar Car, int Side)>(); var assigned = new HashSet<int>();
             void AssignSideCars(int count, int side)
             {
                 foreach (var car in sideCandidates.Where(car => !assigned.Contains(car.CarIndex)).Take(count))
-                {
-                    sideCars.Add((car, side));
-                    assigned.Add(car.CarIndex);
-                }
+                { sideCars.Add((car, side)); assigned.Add(car.CarIndex); }
             }
-
-            AssignSideCars(_snapshot.CarsLeft, -1);
-            AssignSideCars(_snapshot.CarsRight, 1);
-
+            AssignSideCars(_snapshot.CarsLeft, -1); AssignSideCars(_snapshot.CarsRight, 1);
             foreach (var (car, side) in sideCars)
             {
-                var x = cx + side * radius * 0.34;
-                var y = cy - Math.Clamp(car.DeltaSeconds / sideWindow, -1.0, 1.0) * radius * 0.34;
+                var x = cx + side * radius * .34;
+                var y = cy - Math.Clamp(car.DeltaSeconds / sideWindow, -1.0, 1.0) * radius * .34;
                 DrawOpponent(car, x, y, side < 0 ? "LEFT" : "RIGHT", true);
             }
-
-            var longitudinalCars = visibleCars.Where(car => !assigned.Contains(car.CarIndex)).ToList();
-            var plottedCars = longitudinalCars
-                .Select((car, index) => new
-                {
-                    Car = car,
-                    Index = index,
-                    Y = cy - Math.Clamp(car.DeltaSeconds / _rangeSeconds, -1.0, 1.0) * radius * 0.88
-                })
-                .ToList();
-
+            var plottedCars = visibleCars.Where(car => !assigned.Contains(car.CarIndex))
+                .Select((car, index) => new { Car = car, Index = index,
+                    Y = cy - Math.Clamp(car.DeltaSeconds / _rangeSeconds, -1.0, 1.0) * radius * .88 }).ToList();
             for (var index = 0; index < plottedCars.Count; index++)
             {
-                var plotted = plottedCars[index];
-                var car = plotted.Car;
-                var y = plotted.Y;
-
-                var sameBand = plottedCars
-                    .Where(other => Math.Abs(other.Y - y) < 18)
-                    .OrderBy(other => other.Index)
-                    .ToList();
+                var plotted = plottedCars[index]; var sameBand = plottedCars.Where(other => Math.Abs(other.Y - plotted.Y) < 18)
+                    .OrderBy(other => other.Index).ToList();
                 var bandIndex = sameBand.FindIndex(other => other.Index == plotted.Index);
                 var xOffset = (bandIndex - (sameBand.Count - 1) / 2.0) * 18.0;
-                var x = Math.Clamp(cx + xOffset, cx - radius * 0.55, cx + radius * 0.55);
-                DrawOpponent(car, x, y, car.DeltaSeconds >= 0 ? "AHEAD" : "BEHIND",
-                    Math.Abs(car.DeltaSeconds) <= Math.Min(0.5, _rangeSeconds));
+                var x = Math.Clamp(cx + xOffset, cx - radius * .55, cx + radius * .55);
+                DrawOpponent(plotted.Car, x, plotted.Y, plotted.Car.DeltaSeconds >= 0 ? "AHEAD" : "BEHIND",
+                    Math.Abs(plotted.Car.DeltaSeconds) <= Math.Min(.5, _rangeSeconds));
             }
-
-            var player = new Border
-            {
-                Width = 22,
-                Height = 30,
-                Background = new SolidColorBrush(Color.FromRgb(48, 188, 235)),
-                BorderBrush = Brushes.White,
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(5)
-            };
-            Canvas.SetLeft(player, cx - player.Width / 2);
-            Canvas.SetTop(player, cy - player.Height / 2);
-            RadarCanvas.Children.Add(player);
-            AddText($"YOU • P{_snapshot.PlayerRacePosition}", cx, cy + 20, Brushes.White, 9, centered: true);
-
+            DrawPlayer(cx, cy, accent, $"YOU • P{_snapshot.PlayerRacePosition}");
             FooterText.Text = $"{_snapshot.TrackName}  •  P{_snapshot.PlayerRacePosition}  •  RANGE {_rangeSeconds:0.##}s";
             FooterText.Foreground = Brushes.LightGreen;
         }
         else
         {
-            var player = new Border
-            {
-                Width = 22,
-                Height = 30,
-                Background = new SolidColorBrush(Color.FromRgb(48, 188, 235)),
-                BorderBrush = Brushes.White,
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(5)
-            };
-            Canvas.SetLeft(player, cx - player.Width / 2);
-            Canvas.SetTop(player, cy - player.Height / 2);
-            RadarCanvas.Children.Add(player);
-            AddText("YOU", cx, cy + 20, Brushes.White, 9, centered: true);
-            FooterText.Text = "WAITING FOR iRACING TELEMETRY";
-            FooterText.Foreground = Brushes.Orange;
+            DrawPlayer(cx, cy, accent, "YOU");
+            FooterText.Text = "WAITING FOR iRACING TELEMETRY"; FooterText.Foreground = Brushes.Orange;
         }
+    }
+
+    private void DrawPlayer(double cx, double cy, Brush accent, string label)
+    {
+        var player = new Border { Width = 22, Height = 30, Background = accent, BorderBrush = Brushes.White,
+            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5) };
+        Canvas.SetLeft(player, cx - 11); Canvas.SetTop(player, cy - 15); RadarCanvas.Children.Add(player);
+        AddText(label, cx, cy + 20, Brushes.White, 9, true);
     }
 
     private void DrawOpponent(RadarCar car, double x, double y, string direction, bool highlighted)
     {
-        var dot = new Ellipse
-        {
-            Width = 12,
-            Height = 12,
-            Fill = highlighted ? Brushes.Orange : Brushes.LimeGreen,
-            Stroke = Brushes.White,
-            StrokeThickness = 0.8,
-            ToolTip = $"Car #{car.CarNumber}: {Math.Abs(car.DeltaSeconds):0.00}s {direction}. Side placement is estimated from iRacing spotter occupancy."
-        };
-        Canvas.SetLeft(dot, x - dot.Width / 2);
-        Canvas.SetTop(dot, y - dot.Height / 2);
-        RadarCanvas.Children.Add(dot);
-
+        var dot = new Ellipse { Width = 12, Height = 12, Fill = highlighted ? Brushes.Orange : Brushes.LimeGreen,
+            Stroke = Brushes.White, StrokeThickness = .8,
+            ToolTip = $"Car #{car.CarNumber}: {Math.Abs(car.DeltaSeconds):0.00}s {direction}. Side placement is estimated from iRacing spotter occupancy." };
+        Canvas.SetLeft(dot, x - 6); Canvas.SetTop(dot, y - 6); RadarCanvas.Children.Add(dot);
         var positionLabel = car.RacePosition > 0 ? $"P{car.RacePosition}" : "PIT/UNK";
-        var label = $"{positionLabel}  #{car.CarNumber}  {Math.Abs(car.DeltaSeconds):0.00}s {direction}";
-        AddText(label, x + 10, y - 7, highlighted ? Brushes.Orange : Brushes.White, 9);
+        AddText($"{positionLabel}  #{car.CarNumber}  {Math.Abs(car.DeltaSeconds):0.00}s {direction}", x + 10, y - 7,
+            highlighted ? Brushes.Orange : Brushes.White, 9);
     }
 
     private void DrawSideIndicator(double x, double y, string side, int count)
     {
         var occupied = count > 0;
-        var dot = new Ellipse
-        {
-            Width = occupied ? 17 : 8,
-            Height = occupied ? 17 : 8,
+        var dot = new Ellipse { Width = occupied ? 17 : 8, Height = occupied ? 17 : 8,
             Fill = occupied ? Brushes.Orange : new SolidColorBrush(Color.FromRgb(55, 69, 82)),
-            Stroke = occupied ? Brushes.White : Brushes.Gray,
-            StrokeThickness = 0.8
-        };
-        Canvas.SetLeft(dot, x - dot.Width / 2);
-        Canvas.SetTop(dot, y - dot.Height / 2);
-        RadarCanvas.Children.Add(dot);
-        AddText(occupied ? $"{side} x{count}" : side, x, y + 14,
-            occupied ? Brushes.Orange : Brushes.Gray, 8, centered: true);
+            Stroke = occupied ? Brushes.White : Brushes.Gray, StrokeThickness = .8 };
+        Canvas.SetLeft(dot, x - dot.Width / 2); Canvas.SetTop(dot, y - dot.Height / 2); RadarCanvas.Children.Add(dot);
+        AddText(occupied ? $"{side} x{count}" : side, x, y + 14, occupied ? Brushes.Orange : Brushes.Gray, 8, true);
     }
 
-    private void AddCircle(double cx, double cy, double radius, string stroke, double thickness)
+    private void AddCircle(double cx, double cy, double radius, Brush stroke, double thickness)
     {
-        var shape = new Ellipse
-        {
-            Width = radius * 2,
-            Height = radius * 2,
-            Stroke = (Brush)new BrushConverter().ConvertFromString(stroke)!,
-            StrokeThickness = thickness
-        };
-        Canvas.SetLeft(shape, cx - radius);
-        Canvas.SetTop(shape, cy - radius);
-        RadarCanvas.Children.Add(shape);
+        var shape = new Ellipse { Width = radius * 2, Height = radius * 2, Stroke = stroke, StrokeThickness = thickness };
+        Canvas.SetLeft(shape, cx - radius); Canvas.SetTop(shape, cy - radius); RadarCanvas.Children.Add(shape);
     }
-
-    private void AddLine(double x1, double y1, double x2, double y2, string stroke)
+    private void AddLine(double x1, double y1, double x2, double y2, Brush stroke)
     {
-        var line = new Line
-        {
-            X1 = x1, Y1 = y1, X2 = x2, Y2 = y2,
-            Stroke = (Brush)new BrushConverter().ConvertFromString(stroke)!,
-            StrokeThickness = 0.8
-        };
-        RadarCanvas.Children.Add(line);
+        RadarCanvas.Children.Add(new Line { X1 = x1, Y1 = y1, X2 = x2, Y2 = y2, Stroke = stroke, StrokeThickness = .8 });
     }
-
     private void AddText(string text, double x, double y, Brush brush, double fontSize, bool centered = false)
     {
-        var block = new TextBlock
-        {
-            Text = text,
-            Foreground = brush,
-            FontSize = fontSize,
-            FontWeight = FontWeights.SemiBold,
-            IsHitTestVisible = false
-        };
+        var block = new TextBlock { Text = text, Foreground = brush, FontSize = fontSize,
+            FontWeight = FontWeights.SemiBold, IsHitTestVisible = false };
         RadarCanvas.Children.Add(block);
-        if (centered)
-        {
-            block.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            x -= block.DesiredSize.Width / 2;
-        }
-        Canvas.SetLeft(block, x);
-        Canvas.SetTop(block, y);
+        if (centered) { block.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); x -= block.DesiredSize.Width / 2; }
+        Canvas.SetLeft(block, x); Canvas.SetTop(block, y);
     }
 
     protected override void OnClosed(EventArgs e)
     {
-        StopAllSounds();
-        _leftSideSound.Dispose();
-        _rightSideSound.Dispose();
-        _leftClearSound.Dispose();
-        _rightClearSound.Dispose();
-        _behindSound.Dispose();
-        _blueFlagVoice.Dispose();
+        StopAllSounds(); _leftSideSound.Dispose(); _rightSideSound.Dispose();
+        _leftClearSound.Dispose(); _rightClearSound.Dispose(); _behindSound.Dispose(); _blueFlagVoice.Dispose();
         base.OnClosed(e);
     }
-
     private void Overlay_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.LeftButton == MouseButtonState.Pressed)
-            DragMove();
+        if (e.LeftButton == MouseButtonState.Pressed) DragMove();
     }
 }
