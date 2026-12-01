@@ -91,6 +91,12 @@ public partial class MainWindow : Window
                 BlueFlagAlertCheck.IsChecked == true, BlueFlagVolumeSlider.Value / 100.0);
     }
 
+    private void BlueFlagAlertCheck_Changed(object sender, RoutedEventArgs e)
+    {
+        if (BlueFlagAlertCheck is null || BlueFlagVolumeSlider is null || _radar is null) return;
+        _radar.SetBlueFlagAlertEnabled(BlueFlagAlertCheck.IsChecked == true);
+    }
+
     private double GetSelectedRange()
     {
         var selected = (RangeCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "2 seconds";

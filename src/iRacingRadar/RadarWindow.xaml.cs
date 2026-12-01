@@ -32,6 +32,10 @@ public partial class RadarWindow : Window
     public RadarWindow()
     {
         InitializeComponent();
+        _blueFlagVoice.SetOutputToDefaultAudioDevice();
+        var maleVoice = _blueFlagVoice.GetInstalledVoices().FirstOrDefault(v => v.Enabled && v.VoiceInfo.Gender == VoiceGender.Male);
+        if (maleVoice is not null) _blueFlagVoice.SelectVoice(maleVoice.VoiceInfo.Name);
+        _blueFlagVoice.Rate = 0;
         Loaded += (_, _) => DrawRadar();
     }
 
@@ -91,11 +95,10 @@ public partial class RadarWindow : Window
             return;
         }
 
-        if (_hasPreviousSnapshot)
-        {
-            if (behind && !_wasCloseBehind) PlayPattern(_behindSound);
-            if (_blueFlagAlertEnabled && blueFlag && !_wasBlueFlag) SpeakBlueFlag();
-        }
+        if (_blueFlagAlertEnabled && blueFlag && !_wasBlueFlag) SpeakBlueFlag();
+
+        if (_hasPreviousSnapshot && behind && !_wasCloseBehind)
+            PlayPattern(_behindSound);
 
         SetSideSound(_leftSideSound, _leftAlerts && left, ref _wasLeftSide);
         SetSideSound(_rightSideSound, _rightAlerts && right, ref _wasRightSide);
