@@ -119,7 +119,8 @@ public partial class RadarWindow : Window
                 RadarCanvas.Children.Add(dot);
 
                 var direction = car.DeltaMetres >= 0 ? "AHEAD" : "BEHIND";
-                var label = $"P{car.RacePosition}  #{car.CarNumber}  {Math.Abs(car.DeltaMetres):0}m {direction}";
+                var positionLabel = car.RacePosition > 0 ? $"P{car.RacePosition}" : "PIT/UNK";
+                var label = $"{positionLabel}  #{car.CarNumber}  {Math.Abs(car.DeltaMetres):0}m {direction}";
                 var labelBrush = close ? Brushes.Orange : Brushes.White;
                 var labelY = y + (index % 2 == 0 ? -17 : 5);
                 AddText(label, cx + 10, labelY, labelBrush, 9);
