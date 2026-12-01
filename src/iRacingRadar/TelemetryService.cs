@@ -118,9 +118,8 @@ public sealed class TelemetryService : IAsyncDisposable
 
         var trackPercentages = client.GetValue("CarIdxLapDistPct") as float[];
         var positions = client.GetValue("CarIdxPosition") as int[];
-        if (trackPercentages is null || positions is null ||
-            playerCarIndex.Value >= trackPercentages.Length ||
-            playerCarIndex.Value >= positions.Length)
+        if (trackPercentages is null ||
+            playerCarIndex.Value >= trackPercentages.Length)
             return null;
 
         var playerPercent = trackPercentages[playerCarIndex.Value];
@@ -139,11 +138,14 @@ public sealed class TelemetryService : IAsyncDisposable
         };
 
         var nearby = new List<RadarCar>();
-        var count = Math.Min(trackPercentages.Length, positions.Length);
+        var count = trackPercentages.Length;
 
         for (var index = 0; index < count; index++)
         {
-            if (index == playerCarIndex.Value || positions[index] <= 0)
+            // Lap distance is the key requirement for radar placement. Race position
+            // can be zero/unavailable for cars in the pits or not yet classified,
+            // so it must not cause an otherwise valid nearby car to be discarded.
+            if (index == playerCarIndex.Value)
                 continue;
 
             var otherPercent = trackPercentages[index];
@@ -156,7 +158,10 @@ public sealed class TelemetryService : IAsyncDisposable
 
             var deltaMetres = deltaPercent * trackLength;
             var number = _carNumbers.TryGetValue(index, out var carNumber) ? carNumber : index.ToString(CultureInfo.InvariantCulture);
-            nearby.Add(new RadarCar(index, number, positions[index], deltaMetres));
+            var racePosition = positions is not null && index < positions.Length
+                ? Math.Max(0, positions[index])
+                : 0;
+            nearby.Add(new RadarCar(index, number, racePosition, deltaMetres));
         }
 
         return new RadarSnapshot(
