@@ -305,13 +305,66 @@ public partial class RadarWindow : Window
 
     private void DrawOpponent(RadarCar car, double x, double y, string direction, bool highlighted)
     {
-        var dot = new Ellipse { Width = 12, Height = 12, Fill = highlighted ? Brushes.Orange : Brushes.LimeGreen,
-            Stroke = Brushes.White, StrokeThickness = .8,
-            ToolTip = $"Car #{car.CarNumber}: {Math.Abs(car.DeltaSeconds):0.00}s {direction}. Side placement is estimated from iRacing spotter occupancy." };
-        Canvas.SetLeft(dot, x - 6); Canvas.SetTop(dot, y - 6); RadarCanvas.Children.Add(dot);
+        // Larger, glowing markers make nearby traffic easier to pick out at a glance.
+        var markerColor = highlighted
+            ? Color.FromRgb(255, 174, 55)
+            : direction == "AHEAD" ? Color.FromRgb(65, 235, 145) : Color.FromRgb(255, 91, 105);
+        var glow = new Ellipse
+        {
+            Width = highlighted ? 29 : 25,
+            Height = highlighted ? 29 : 25,
+            Fill = new SolidColorBrush(Color.FromArgb(55, markerColor.R, markerColor.G, markerColor.B)),
+            Stroke = new SolidColorBrush(Color.FromArgb(170, markerColor.R, markerColor.G, markerColor.B)),
+            StrokeThickness = 1.2,
+            Effect = new System.Windows.Media.Effects.DropShadowEffect
+            {
+                Color = markerColor, BlurRadius = 15, ShadowDepth = 0, Opacity = 0.95
+            },
+            IsHitTestVisible = false
+        };
+        Canvas.SetLeft(glow, x - glow.Width / 2); Canvas.SetTop(glow, y - glow.Height / 2);
+        RadarCanvas.Children.Add(glow);
+
+        var dot = new Ellipse
+        {
+            Width = highlighted ? 18 : 16,
+            Height = highlighted ? 18 : 16,
+            Fill = new SolidColorBrush(markerColor),
+            Stroke = Brushes.White,
+            StrokeThickness = 1.5,
+            ToolTip = $"Car #{car.CarNumber}: {Math.Abs(car.DeltaSeconds):0.00}s {direction}. Side placement is estimated from iRacing spotter occupancy."
+        };
+        Canvas.SetLeft(dot, x - dot.Width / 2); Canvas.SetTop(dot, y - dot.Height / 2);
+        RadarCanvas.Children.Add(dot);
+
         var positionLabel = car.RacePosition > 0 ? $"P{car.RacePosition}" : "PIT/UNK";
-        AddText($"{positionLabel}  #{car.CarNumber}  {Math.Abs(car.DeltaSeconds):0.00}s {direction}", x + 10, y - 7,
-            highlighted ? Brushes.Orange : Brushes.White, 9);
+        var labelText = new TextBlock
+        {
+            Text = $"{positionLabel}  #{car.CarNumber}  {Math.Abs(car.DeltaSeconds):0.00}s",
+            Foreground = new SolidColorBrush(markerColor),
+            FontSize = 10,
+            FontWeight = FontWeights.Bold,
+            Margin = new Thickness(6, 3, 6, 3),
+            IsHitTestVisible = false
+        };
+        labelText.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        var labelWidth = labelText.DesiredSize.Width + 12;
+        var label = new Border
+        {
+            Width = labelWidth,
+            Background = new SolidColorBrush(Color.FromArgb(235, 8, 12, 18)),
+            BorderBrush = new SolidColorBrush(Color.FromArgb(220, markerColor.R, markerColor.G, markerColor.B)),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(5),
+            Child = labelText,
+            IsHitTestVisible = false
+        };
+        var labelX = x + 14;
+        if (labelX + labelWidth > RadarCanvas.ActualWidth - 3) labelX = x - labelWidth - 14;
+        labelX = Math.Clamp(labelX, 2, Math.Max(2, RadarCanvas.ActualWidth - labelWidth - 2));
+        Canvas.SetLeft(label, labelX);
+        Canvas.SetTop(label, Math.Clamp(y - 11, 2, Math.Max(2, RadarCanvas.ActualHeight - 25)));
+        RadarCanvas.Children.Add(label);
     }
 
     private void DrawSideIndicator(double x, double y, string side, int count)
