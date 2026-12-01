@@ -90,7 +90,6 @@ public partial class RadarWindow : Window
         SetSideSound(_rightSideSound, _rightAlerts && right, ref _wasRightSide);
 
         _wasCloseBehind = behind;
-        _wasCloseAhead = ahead;
         _wasLeftOccupied = left;
         _wasRightOccupied = right;
         _wasClose = ahead;
