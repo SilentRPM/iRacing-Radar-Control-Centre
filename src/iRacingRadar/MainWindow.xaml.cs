@@ -6,17 +6,33 @@ namespace iRacingRadar;
 
 public partial class MainWindow : Window
 {
+    private readonly TelemetryService _telemetry;
     private RadarWindow? _radar;
 
     public MainWindow()
     {
         InitializeComponent();
+
+        _telemetry = new TelemetryService();
+        _telemetry.StatusChanged += status =>
+        {
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                StatusText.Text = status;
+                StatusText.Foreground = status.StartsWith("Connected", StringComparison.OrdinalIgnoreCase) ||
+                                        status.StartsWith("Session", StringComparison.OrdinalIgnoreCase)
+                    ? Brushes.LightGreen
+                    : Brushes.LightGoldenrodYellow;
+            }));
+        };
+        _telemetry.SnapshotUpdated += snapshot =>
+            Dispatcher.BeginInvoke(new Action(() => _radar?.SetSnapshot(snapshot)));
     }
 
     private void OpenRadar_Click(object sender, RoutedEventArgs e)
     {
-        var selectedRange = (RangeCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "20 metres";
-        var range = int.TryParse(selectedRange.Split(' ')[0], out var metres) ? metres : 20;
+        var selectedRange = (RangeCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "10 metres";
+        var range = int.TryParse(selectedRange.Split(' ')[0], out var metres) ? metres : 10;
 
         if (_radar is null)
         {
@@ -28,16 +44,21 @@ public partial class MainWindow : Window
             range,
             SizeSlider.Value,
             OpacitySlider.Value / 100.0,
-            TopmostCheck.IsChecked == true);
+            TopmostCheck.IsChecked == true,
+            LeftAlertCheck.IsChecked == true,
+            RightAlertCheck.IsChecked == true);
 
         _radar.Show();
         _radar.Activate();
-
-        var sides = new List<string>();
-        if (LeftAlertCheck.IsChecked == true) sides.Add("left alerts on");
-        if (RightAlertCheck.IsChecked == true) sides.Add("right alerts on");
-        StatusText.Text = "Overlay opened. " + (sides.Count > 0 ? string.Join(", ", sides) : "side alerts off") +
-                          ". Telemetry connection is the next milestone.";
+        _telemetry.Start();
+        StatusText.Text = "Starting telemetry connection…";
         StatusText.Foreground = Brushes.LightGoldenrodYellow;
+    }
+
+    protected override async void OnClosed(EventArgs e)
+    {
+        _radar?.Close();
+        await _telemetry.DisposeAsync();
+        base.OnClosed(e);
     }
 }
