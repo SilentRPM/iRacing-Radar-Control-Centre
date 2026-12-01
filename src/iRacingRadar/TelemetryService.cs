@@ -1,12 +1,11 @@
 using System.Collections.Concurrent;
 using System.Globalization;
-using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging.Abstractions;
 using SVappsLAB.iRacingTelemetrySDK;
 
 namespace iRacingRadar;
 
-public sealed record RadarCar(int CarIndex, string CarNumber, int RacePosition, double DeltaMetres);
+public sealed record RadarCar(int CarIndex, string CarNumber, int RacePosition, double DeltaSeconds);
 
 public sealed record RadarSnapshot(
     string TrackName,
@@ -25,7 +24,6 @@ public sealed class TelemetryService : IAsyncDisposable
     private readonly ConcurrentDictionary<int, string> _carNumbers = new();
     private CancellationTokenSource? _cancellation;
     private Task? _monitorTask;
-    private double _trackLengthMetres;
     private string _trackName = "Waiting for session";
 
     public event Action<string>? StatusChanged;
@@ -61,7 +59,6 @@ public sealed class TelemetryService : IAsyncDisposable
                 OnSessionInfoUpdate = session =>
                 {
                     _trackName = session.WeekendInfo?.TrackDisplayName ?? "iRacing session";
-                    Volatile.Write(ref _trackLengthMetres, ParseTrackLengthMetres(session.WeekendInfo?.TrackLength));
 
                     _carNumbers.Clear();
                     foreach (var driver in session.DriverInfo?.Drivers ?? [])
@@ -111,19 +108,20 @@ public sealed class TelemetryService : IAsyncDisposable
     private RadarSnapshot? BuildSnapshot(ITelemetryClient<DynamicTelemetryData> client)
     {
         var playerCarIndex = ReadInt(client.GetValue("PlayerCarIdx"));
-        var trackLength = Volatile.Read(ref _trackLengthMetres);
-
-        if (playerCarIndex is null or < 0 || trackLength <= 0)
+        if (playerCarIndex is null or < 0)
             return null;
 
         var trackPercentages = client.GetValue("CarIdxLapDistPct") as float[];
+        var estimatedTimes = client.GetValue("CarIdxEstTime") as float[];
         var positions = client.GetValue("CarIdxPosition") as int[];
-        if (trackPercentages is null ||
-            playerCarIndex.Value >= trackPercentages.Length)
+        if (trackPercentages is null || estimatedTimes is null ||
+            playerCarIndex.Value >= trackPercentages.Length || playerCarIndex.Value >= estimatedTimes.Length)
             return null;
 
         var playerPercent = trackPercentages[playerCarIndex.Value];
-        if (!float.IsFinite(playerPercent) || playerPercent < 0 || playerPercent > 1)
+        var playerEstimatedTime = estimatedTimes[playerCarIndex.Value];
+        if (!float.IsFinite(playerPercent) || playerPercent < 0 || playerPercent > 1 ||
+            !float.IsFinite(playerEstimatedTime) || playerEstimatedTime < 0)
             return null;
 
         var sideState = ReadInt(client.GetValue("CarLeftRight")) ?? 0;
@@ -145,23 +143,26 @@ public sealed class TelemetryService : IAsyncDisposable
             // Lap distance is the key requirement for radar placement. Race position
             // can be zero/unavailable for cars in the pits or not yet classified,
             // so it must not cause an otherwise valid nearby car to be discarded.
-            if (index == playerCarIndex.Value)
+            if (index == playerCarIndex.Value || index >= estimatedTimes.Length)
                 continue;
 
             var otherPercent = trackPercentages[index];
-            if (!float.IsFinite(otherPercent) || otherPercent < 0 || otherPercent > 1)
+            var otherEstimatedTime = estimatedTimes[index];
+            if (!float.IsFinite(otherPercent) || otherPercent < 0 || otherPercent > 1 ||
+                !float.IsFinite(otherEstimatedTime) || otherEstimatedTime < 0)
                 continue;
 
             var deltaPercent = otherPercent - playerPercent;
             if (deltaPercent > 0.5f) deltaPercent -= 1f;
             if (deltaPercent < -0.5f) deltaPercent += 1f;
 
-            var deltaMetres = deltaPercent * trackLength;
+            // Lap distance determines ahead/behind; estimated-time values provide the gap.
+            var deltaSeconds = Math.Abs(otherEstimatedTime - playerEstimatedTime) * Math.Sign(deltaPercent);
             var number = _carNumbers.TryGetValue(index, out var carNumber) ? carNumber : index.ToString(CultureInfo.InvariantCulture);
             var racePosition = positions is not null && index < positions.Length
                 ? Math.Max(0, positions[index])
                 : 0;
-            nearby.Add(new RadarCar(index, number, racePosition, deltaMetres));
+            nearby.Add(new RadarCar(index, number, racePosition, deltaSeconds));
         }
 
         return new RadarSnapshot(
@@ -169,7 +170,7 @@ public sealed class TelemetryService : IAsyncDisposable
             positions[playerCarIndex.Value],
             carsLeft,
             carsRight,
-            nearby.OrderBy(car => Math.Abs(car.DeltaMetres)).ToArray());
+            nearby.OrderBy(car => Math.Abs(car.DeltaSeconds)).ToArray());
     }
 
     private static int? ReadInt(object? value) => value switch
@@ -185,20 +186,6 @@ public sealed class TelemetryService : IAsyncDisposable
         _ => null
     };
 
-    private static double ParseTrackLengthMetres(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-            return 0;
-
-        var match = Regex.Match(value, @"(?<amount>\d+(?:\.\d+)?)\s*(?<unit>km|mi)", RegexOptions.IgnoreCase);
-        if (!match.Success ||
-            !double.TryParse(match.Groups["amount"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var amount))
-            return 0;
-
-        return match.Groups["unit"].Value.Equals("mi", StringComparison.OrdinalIgnoreCase)
-            ? amount * 1609.344
-            : amount * 1000.0;
-    }
 
     public async ValueTask DisposeAsync()
     {
