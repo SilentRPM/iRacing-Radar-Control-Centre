@@ -32,7 +32,7 @@ public partial class MainWindow : Window
     private void ToggleRadar_Click(object sender, RoutedEventArgs e)
     {
         var selectedRange = (RangeCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "10 metres";
-        var range = int.TryParse(selectedRange.Split(' ')[0], out var metres) ? metres : 10;
+        var range = double.TryParse(selectedRange.Split(' ')[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var seconds) ? seconds : 2.0;
 
         if (_radar is null)
         {
