@@ -71,7 +71,7 @@
                             <TextBlock.Effect><DropShadowEffect Color="#FF000000" BlurRadius="8" ShadowDepth="2" Opacity="0.8"/></TextBlock.Effect>
                         </TextBlock>
                         <TextBlock Text="RPM" FontSize="30" FontWeight="Black" FontStyle="Italic" Foreground="{DynamicResource AccentBrush}" Margin="94,-38,0,0"/>
-                        <TextBlock Text="RPM RADAR  •  SILENTRPM" FontSize="10" FontWeight="Bold" Foreground="#FFB7C1CB" CharacterSpacing="1.4" Margin="2,0,0,0"/>
+                        <TextBlock Text="RPM RADAR  •  SILENTRPM" FontSize="10" FontWeight="Bold" Foreground="#FFB7C1CB" Margin="2,0,0,0"/>
                     </StackPanel>
                     <Border Width="2" Height="42" Background="{DynamicResource AccentBrush}" Opacity="0.8" Margin="20,7,16,0"/>
                     <TextBlock Text="Traffic awareness for your cockpit." FontSize="13" Foreground="#FFADB8C3" VerticalAlignment="Center" Margin="0,7,0,0"/>
@@ -81,7 +81,7 @@
                         <Ellipse Width="9" Height="9" Fill="#FF35D477" Margin="0,0,9,0">
                             <Ellipse.Effect><DropShadowEffect Color="#FF35D477" BlurRadius="8" ShadowDepth="0"/></Ellipse.Effect>
                         </Ellipse>
-                        <TextBlock Text="iRACING CONNECTION" Foreground="#FF9AF0B9" FontSize="10" FontWeight="Bold" CharacterSpacing="0.7"/>
+                        <TextBlock Text="iRACING CONNECTION" Foreground="#FF9AF0B9" FontSize="10" FontWeight="Bold"/>
                     </StackPanel>
                 </Border>
             </Grid>
@@ -97,7 +97,7 @@
                         <Grid>
                             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                             <Grid>
-                                <TextBlock Text="RADAR PREVIEW" FontSize="12" FontWeight="Black" Foreground="{DynamicResource AccentBrush}" CharacterSpacing="1"/>
+                                <TextBlock Text="RADAR PREVIEW" FontSize="12" FontWeight="Black" Foreground="{DynamicResource AccentBrush}"/>
                                 <Rectangle Height="2" Fill="{DynamicResource AccentBrush}" Opacity="0.75" VerticalAlignment="Bottom" Margin="0,0,0,-9"/>
                             </Grid>
                             <Viewbox Grid.Row="1" Stretch="Uniform" MaxWidth="330" MaxHeight="330" Margin="0,12,0,8">
@@ -105,7 +105,7 @@
                                     <Canvas x:Name="PreviewCanvas" Width="340" Height="340"/>
                                 </Border>
                             </Viewbox>
-                            <TextBlock Grid.Row="2" Text="LIVE-STYLE PREVIEW  •  SAMPLE TRAFFIC" FontSize="9" Foreground="#FF8C99A6" HorizontalAlignment="Center" CharacterSpacing="0.5"/>
+                            <TextBlock Grid.Row="2" Text="LIVE-STYLE PREVIEW  •  SAMPLE TRAFFIC" FontSize="9" Foreground="#FF8C99A6" HorizontalAlignment="Center"/>
                         </Grid>
                     </Border>
                 </Border>
@@ -113,7 +113,7 @@
                 <Border Grid.Column="2" Background="{StaticResource PanelGradient}" BorderBrush="#FF35404C" BorderThickness="1" CornerRadius="13" Padding="17">
                     <Border CornerRadius="9" BorderBrush="#FF252E38" BorderThickness="1" Padding="14">
                         <StackPanel>
-                            <TextBlock Text="RADAR SETTINGS" FontSize="12" FontWeight="Black" Foreground="{DynamicResource AccentBrush}" CharacterSpacing="1.1" Margin="0,0,0,9"/>
+                            <TextBlock Text="RADAR SETTINGS" FontSize="12" FontWeight="Black" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,9"/>
                             <TextBlock Text="Radar range" Foreground="#FFC3CDD7" FontSize="11"/>
                             <ComboBox x:Name="RangeCombo" SelectedIndex="2">
                                 <ComboBoxItem Content="0.5 seconds"/><ComboBoxItem Content="1 second"/><ComboBoxItem Content="2 seconds"/><ComboBoxItem Content="3 seconds"/><ComboBoxItem Content="5 seconds"/>
@@ -123,7 +123,7 @@
                             <TextBlock Text="Window opacity" Foreground="#FFC3CDD7" FontSize="11"/>
                             <Slider x:Name="OpacitySlider" Minimum="40" Maximum="100" Value="90"/>
                             <Separator Background="#FF38434E" Margin="0,3,0,8"/>
-                            <TextBlock Text="DISPLAY OPTIONS" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" CharacterSpacing="0.8"/>
+                            <TextBlock Text="DISPLAY OPTIONS" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                             <CheckBox x:Name="TopmostCheck" Content="Keep radar always on top" IsChecked="True"/>
                             <CheckBox x:Name="LeftAlertCheck" Content="Left-side proximity alerts" IsChecked="True"/>
                             <CheckBox x:Name="RightAlertCheck" Content="Right-side proximity alerts" IsChecked="True"/>
@@ -134,11 +134,11 @@
                                 <Slider x:Name="BlueFlagVolumeSlider" Minimum="0" Maximum="100" Value="80" ValueChanged="VolumeSlider_ValueChanged"/>
                             </DockPanel>
                             <Separator Background="#FF38434E" Margin="0,2,0,7"/>
-                            <TextBlock Text="CONTROL CENTRE COLOUR" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" CharacterSpacing="0.7"/>
+                            <TextBlock Text="CONTROL CENTRE COLOUR" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                             <ComboBox x:Name="ThemeCombo" SelectionChanged="ThemeCombo_SelectionChanged" SelectedIndex="0">
                                 <ComboBoxItem Content="Race Red"/><ComboBoxItem Content="Stealth Blue"/><ComboBoxItem Content="Motorsport Gold"/><ComboBoxItem Content="GT Silver"/>
                             </ComboBox>
-                            <TextBlock Text="RADAR COLOUR  •  INDEPENDENT" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" CharacterSpacing="0.5"/>
+                            <TextBlock Text="RADAR COLOUR  •  INDEPENDENT" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                             <ComboBox x:Name="RadarColorCombo" SelectionChanged="RadarColorCombo_SelectionChanged" SelectedIndex="0">
                                 <ComboBoxItem Content="Red"/><ComboBoxItem Content="Blue"/><ComboBoxItem Content="Gold"/><ComboBoxItem Content="Silver"/><ComboBoxItem Content="Green"/><ComboBoxItem Content="Purple"/><ComboBoxItem Content="White"/><ComboBoxItem Content="Custom hex"/>
                             </ComboBox>
@@ -155,7 +155,7 @@
                     <Border CornerRadius="9" BorderBrush="#FF252E38" BorderThickness="1" Padding="14">
                         <Grid>
                             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                            <TextBlock Text="ALERT VOLUMES" FontSize="12" FontWeight="Black" Foreground="{DynamicResource AccentBrush}" CharacterSpacing="1"/>
+                            <TextBlock Text="ALERT VOLUMES" FontSize="12" FontWeight="Black" Foreground="{DynamicResource AccentBrush}"/>
                             <StackPanel Grid.Row="1" Margin="0,16,0,0">
                                 <TextBlock Text="Rear warning" FontSize="11" Foreground="#FFC3CDD7"/>
                                 <DockPanel><TextBlock x:Name="RearVolumeText" Text="55%" Width="38" DockPanel.Dock="Right" TextAlignment="Right" Foreground="{DynamicResource AccentBrush}"/><Slider x:Name="RearVolumeSlider" Minimum="0" Maximum="100" Value="55" ValueChanged="VolumeSlider_ValueChanged"/></DockPanel>
@@ -178,8 +178,8 @@
 
             <Grid Grid.Row="2" Margin="0,15,0,0">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                <TextBlock Text="RPM RADAR  •  SILENTRPM" Foreground="#FF697785" FontSize="9" CharacterSpacing="0.7"/>
-                <TextBlock Grid.Column="1" Text="READ-ONLY iRACING TELEMETRY" Foreground="#FF697785" FontSize="9" HorizontalAlignment="Right" CharacterSpacing="0.7"/>
+                <TextBlock Text="RPM RADAR  •  SILENTRPM" Foreground="#FF697785" FontSize="9"/>
+                <TextBlock Grid.Column="1" Text="READ-ONLY iRACING TELEMETRY" Foreground="#FF697785" FontSize="9" HorizontalAlignment="Right"/>
             </Grid>
         </Grid>
     </Grid>
