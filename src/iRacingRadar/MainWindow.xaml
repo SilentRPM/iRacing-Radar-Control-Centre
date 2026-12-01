@@ -22,7 +22,7 @@
                     <GeometryDrawing Brush="#FF0B0E12" Geometry="M0,0 H36 V36 H0 Z"/>
                     <GeometryDrawing Brush="#FF12171D" Geometry="M0,0 H18 V18 H0 Z M18,18 H36 V36 H18 Z"/>
                     <GeometryDrawing Brush="#FF080A0D" Geometry="M18,0 H36 V18 H18 Z M0,18 H18 V36 H0 Z"/>
-                    <GeometryDrawing Brush="#FF202832" Opacity="0.22" Geometry="M0,17 H36 V19 H0 Z M17,0 H19 V36 H17 Z"/>
+                    <GeometryDrawing Brush="#38202832" Geometry="M0,17 H36 V19 H0 Z M17,0 H19 V36 H17 Z"/>
                 </DrawingGroup>
             </DrawingBrush.Drawing>
         </DrawingBrush>
