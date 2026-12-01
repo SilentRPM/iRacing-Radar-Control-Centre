@@ -21,7 +21,14 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Publish self-contained Windows x64 application
+        shell: pwsh
         run: dotnet publish src/iRacingRadar/iRacingRadar.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish
+
+      - name: Verify publish output
+        shell: pwsh
+        run: |
+          Get-ChildItem -Force publish | Format-Table Name, Length
+          if (-not (Test-Path "publish\iRacingRadar.exe")) { throw "Expected publish\iRacingRadar.exe was not produced." }
 
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
@@ -31,7 +38,20 @@ jobs:
 
       - name: Build installer
         shell: pwsh
-        run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer.iss'
+        run: |
+          $scriptPath = Join-Path $env:GITHUB_WORKSPACE "installer.iss"
+          $compiler = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $scriptPath)) { throw "Installer script not found: $scriptPath" }
+          if (-not (Test-Path $compiler)) { throw "Inno Setup compiler not found: $compiler" }
+          & $compiler $scriptPath
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup exited with code $LASTEXITCODE" }
+
+      - name: Verify installer
+        shell: pwsh
+        run: |
+          $installer = "dist\iRacing-Radar-Setup.exe"
+          if (-not (Test-Path $installer)) { throw "Installer output was not created." }
+          Get-Item $installer | Format-List Name, Length
 
       - name: Upload installer
         uses: actions/upload-artifact@v4
