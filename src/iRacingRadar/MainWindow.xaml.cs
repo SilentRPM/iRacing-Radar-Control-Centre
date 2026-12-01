@@ -261,6 +261,27 @@ public partial class MainWindow : Window
             System.Globalization.CultureInfo.InvariantCulture, out var seconds) ? seconds : 2.0;
     }
 
+
+    private void TitleBar_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (e.ButtonState == System.Windows.Input.MouseButtonState.Pressed)
+        {
+            if (e.ClickCount == 2)
+                Maximize_Click(sender, e);
+            else
+                DragMove();
+        }
+    }
+
+    private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void Maximize_Click(object sender, RoutedEventArgs e)
+    {
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+    }
+
+    private void Close_Click(object sender, RoutedEventArgs e) => Close();
+
     protected override async void OnClosed(EventArgs e)
     {
         _radar?.Close();
