@@ -1,4 +1,4 @@
-using System.Media;
+using System.Speech.Synthesis;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -17,6 +17,7 @@ public partial class RadarWindow : Window
     private bool _wasLeftOccupied;
     private bool _wasRightOccupied;
     private bool _wasClose;
+    private readonly SpeechSynthesizer _spotterVoice = new();
 
     public RadarWindow()
     {
@@ -53,15 +54,28 @@ public partial class RadarWindow : Window
 
         if (_hasPreviousSnapshot)
         {
-            if (_leftAlerts && left && !_wasLeftOccupied) SystemSounds.Beep.Play();
-            if (_rightAlerts && right && !_wasRightOccupied) SystemSounds.Beep.Play();
-            if (close && !_wasClose) SystemSounds.Asterisk.Play();
+            if (_leftAlerts && left && !_wasLeftOccupied) SpeakSpotter("Car left");
+            if (_rightAlerts && right && !_wasRightOccupied) SpeakSpotter("Car right");
+            if (close && !_wasClose) SpeakSpotter("Car close");
         }
 
         _wasLeftOccupied = left;
         _wasRightOccupied = right;
         _wasClose = close;
         _hasPreviousSnapshot = true;
+    }
+
+    private void SpeakSpotter(string message)
+    {
+        try
+        {
+            _spotterVoice.SpeakAsyncCancelAll();
+            _spotterVoice.SpeakAsync(message);
+        }
+        catch (InvalidOperationException)
+        {
+            // Keep the radar running if Windows speech is temporarily unavailable.
+        }
     }
 
     private void RadarCanvas_SizeChanged(object sender, SizeChangedEventArgs e) => DrawRadar();
@@ -246,6 +260,12 @@ public partial class RadarWindow : Window
         }
         Canvas.SetLeft(block, x);
         Canvas.SetTop(block, y);
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _spotterVoice.Dispose();
+        base.OnClosed(e);
     }
 
     private void Overlay_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
