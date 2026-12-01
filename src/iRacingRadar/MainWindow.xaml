@@ -44,7 +44,6 @@
                     <TextBlock Text="Illustrative preview. Live car positions will appear after telemetry is connected."
                                TextWrapping="Wrap" Foreground="#FF8996A5" FontSize="11" Margin="0,12,0,0"/>
                 </StackPanel>
-                </ScrollViewer>
             </Border>
 
             <Border Grid.Column="2" Background="#FF1B2028" CornerRadius="12" Padding="22">
@@ -88,6 +87,7 @@
                     <TextBlock x:Name="StatusText" Text="Telemetry: not connected" Foreground="#FFFFC36B"
                                Margin="0,14,0,0" FontSize="11" TextWrapping="Wrap"/>
                 </StackPanel>
+                </ScrollViewer>
             </Border>
         </Grid>
         <TextBlock Grid.Row="2" Text="SILENTRPM  •  DEVELOPMENT BUILD" Foreground="#FF657282" FontSize="10"/>
