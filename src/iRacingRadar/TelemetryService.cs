@@ -118,8 +118,6 @@ public sealed class TelemetryService : IAsyncDisposable
 
         var trackPercentages = client.GetValue("CarIdxLapDistPct") as float[];
         var positions = client.GetValue("CarIdxPosition") as int[];
-        var onPitRoad = client.GetValue("CarIdxOnPitRoad") as bool[];
-
         if (trackPercentages is null || positions is null ||
             playerCarIndex.Value >= trackPercentages.Length ||
             playerCarIndex.Value >= positions.Length)
@@ -146,9 +144,6 @@ public sealed class TelemetryService : IAsyncDisposable
         for (var index = 0; index < count; index++)
         {
             if (index == playerCarIndex.Value || positions[index] <= 0)
-                continue;
-
-            if (onPitRoad is not null && index < onPitRoad.Length && onPitRoad[index])
                 continue;
 
             var otherPercent = trackPercentages[index];
