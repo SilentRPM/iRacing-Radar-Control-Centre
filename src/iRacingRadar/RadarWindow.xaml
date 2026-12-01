@@ -6,21 +6,15 @@
         AllowsTransparency="True" Background="Transparent"
         Topmost="True" ShowInTaskbar="False">
     <Border Background="Transparent" BorderBrush="Transparent" BorderThickness="0"
-            CornerRadius="16" Padding="14">
+            CornerRadius="16" Padding="14" MouseLeftButtonDown="Overlay_MouseLeftButtonDown">
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <DockPanel MouseLeftButtonDown="Header_MouseLeftButtonDown">
-                <TextBlock Text="SILENTRPM  /  RADAR" FontSize="11" FontWeight="Bold" Foreground="#FF30BCEB"/>
-                <Button Content="×" DockPanel.Dock="Right" Width="24" Height="22"
-                        Click="Close_Click" Background="#FF27313C" Foreground="White" BorderThickness="0"/>
-            </DockPanel>
-            <Canvas x:Name="RadarCanvas" Grid.Row="1" Margin="0,8,0,4"
+            <Canvas x:Name="RadarCanvas" Grid.Row="0" Margin="0,4,0,4"
                     Background="Transparent" SizeChanged="RadarCanvas_SizeChanged"/>
-            <TextBlock x:Name="FooterText" Grid.Row="2" Text="WAITING FOR iRACING TELEMETRY"
+            <TextBlock x:Name="FooterText" Grid.Row="1" Text="WAITING FOR iRACING TELEMETRY"
                        HorizontalAlignment="Center" Foreground="#FFFFC36B" FontSize="9"
                        TextTrimming="CharacterEllipsis"/>
         </Grid>
