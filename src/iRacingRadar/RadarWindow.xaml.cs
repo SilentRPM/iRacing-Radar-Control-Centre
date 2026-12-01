@@ -22,8 +22,10 @@ public partial class RadarWindow : Window
     private bool _alertsEnabled;
     private bool _wasLeftSide;
     private bool _wasRightSide;
-    private SoundPlayer _leftSideSound = CreateTone(430, 1000, 0.16, false);
-    private SoundPlayer _rightSideSound = CreateTone(650, 1000, 0.16, false);
+    private SoundPlayer _leftSideSound = CreateSidePattern(430, new[] { 130 }, 570, 0.16);
+    private SoundPlayer _rightSideSound = CreateSidePattern(720, new[] { 75, 75 }, 440, 0.16);
+    private SoundPlayer _leftClearSound = CreateTone(900, 90, 0.08, false);
+    private SoundPlayer _rightClearSound = CreateTone(1050, 90, 0.08, false);
     private SoundPlayer _behindSound = CreatePattern(520, 2, 140, 120, 0.55);
     private readonly SpeechSynthesizer _blueFlagVoice = new();
     private bool _blueFlagAlertEnabled = true;
@@ -119,8 +121,8 @@ public partial class RadarWindow : Window
         if (_hasPreviousSnapshot && behind && !_wasCloseBehind)
             PlayPattern(_behindSound);
 
-        SetSideSound(_leftSideSound, _leftAlerts && left, ref _wasLeftSide);
-        SetSideSound(_rightSideSound, _rightAlerts && right, ref _wasRightSide);
+        SetSideSound(_leftSideSound, _leftClearSound, _leftAlerts && left, ref _wasLeftSide);
+        SetSideSound(_rightSideSound, _rightClearSound, _rightAlerts && right, ref _wasRightSide);
 
         _wasCloseBehind = behind;
         _wasBlueFlag = blueFlag;
@@ -135,18 +137,26 @@ public partial class RadarWindow : Window
     private void UpdateSoundVolumes(double rear, double left, double right)
     {
         StopAllSounds();
-        _leftSideSound.Dispose(); _rightSideSound.Dispose(); _behindSound.Dispose();
-        _leftSideSound = CreateTone(430, 1000, left, false);
-        _rightSideSound = CreateTone(650, 1000, right, false);
+        _leftSideSound.Dispose(); _rightSideSound.Dispose();
+        _leftClearSound.Dispose(); _rightClearSound.Dispose(); _behindSound.Dispose();
+        _leftSideSound = CreateSidePattern(430, new[] { 130 }, 570, left);
+        _rightSideSound = CreateSidePattern(720, new[] { 75, 75 }, 440, right);
+        _leftClearSound = CreateTone(900, 90, left * 0.5, false);
+        _rightClearSound = CreateTone(1050, 90, right * 0.5, false);
         _behindSound = CreatePattern(520, 2, 140, 120, rear);
         if (_alertsEnabled && _wasLeftSide && _leftAlerts) _leftSideSound.PlayLooping();
         if (_alertsEnabled && _wasRightSide && _rightAlerts) _rightSideSound.PlayLooping();
     }
 
-    private static void SetSideSound(SoundPlayer player, bool active, ref bool wasActive)
+    private static void SetSideSound(SoundPlayer player, SoundPlayer clearSound, bool active, ref bool wasActive)
     {
         if (active && !wasActive) player.PlayLooping();
-        else if (!active && wasActive) player.Stop();
+        else if (!active && wasActive)
+        {
+            player.Stop();
+            try { clearSound.Play(); }
+            catch (InvalidOperationException) { }
+        }
         wasActive = active;
     }
 
@@ -186,6 +196,31 @@ public partial class RadarWindow : Window
             var sample = (short)(amplitude * Math.Sin(2 * Math.PI * frequency * i / sampleRate));
             BitConverter.GetBytes(sample).CopyTo(data, i * 2);
         }
+        return CreateLoadedPlayer(data, sampleRate);
+    }
+
+    private static SoundPlayer CreateSidePattern(int frequency, int[] pulseDurationsMs, int cycleGapMs, double volume)
+    {
+        const int sampleRate = 22050;
+        var pulseSamples = pulseDurationsMs.Select(ms => sampleRate * ms / 1000).ToArray();
+        var intraGapSamples = sampleRate * 75 / 1000;
+        var cycleGapSamples = sampleRate * cycleGapMs / 1000;
+        var toneSamples = pulseSamples.Sum();
+        var totalSamples = toneSamples + intraGapSamples * Math.Max(0, pulseSamples.Length - 1) + cycleGapSamples;
+        var data = new byte[totalSamples * 2];
+        var amplitude = (short)(short.MaxValue * Math.Clamp(volume, 0, 1));
+        var offset = 0;
+        foreach (var count in pulseSamples)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                var envelope = Math.Min(1.0, Math.Min(i / 120.0, (count - i) / 220.0));
+                var sample = (short)(amplitude * envelope * Math.Sin(2 * Math.PI * frequency * i / sampleRate));
+                BitConverter.GetBytes(sample).CopyTo(data, offset++ * 2);
+            }
+            offset += intraGapSamples;
+        }
+        // Remove the unused gap after the final pulse from the offset calculation.
         return CreateLoadedPlayer(data, sampleRate);
     }
 
@@ -423,6 +458,8 @@ public partial class RadarWindow : Window
         StopAllSounds();
         _leftSideSound.Dispose();
         _rightSideSound.Dispose();
+        _leftClearSound.Dispose();
+        _rightClearSound.Dispose();
         _behindSound.Dispose();
         _blueFlagVoice.Dispose();
         base.OnClosed(e);
