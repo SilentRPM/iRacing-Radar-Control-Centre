@@ -21,8 +21,8 @@ public partial class RadarWindow : Window
     private bool _alertsEnabled;
     private bool _wasLeftSide;
     private bool _wasRightSide;
-    private readonly SoundPlayer _leftSideSound = CreateTone(430, 110, 0.10, true);
-    private readonly SoundPlayer _rightSideSound = CreateTone(650, 110, 0.10, true);
+    private readonly SoundPlayer _leftSideSound = CreateTone(430, 110, 0.16, true);
+    private readonly SoundPlayer _rightSideSound = CreateTone(650, 110, 0.16, true);
     private readonly SoundPlayer _behindSound = CreatePattern(880, 3, 90, 90, 0.55);
     private readonly SoundPlayer _aheadSound = CreatePattern(1040, 2, 90, 100, 0.55);
 
@@ -135,7 +135,7 @@ public partial class RadarWindow : Window
             var sample = (short)(amplitude * Math.Sin(2 * Math.PI * frequency * i / sampleRate));
             BitConverter.GetBytes(sample).CopyTo(data, i * 2);
         }
-        return new SoundPlayer(new MemoryStream(BuildWave(data, sampleRate)));
+        return CreateLoadedPlayer(data, sampleRate);
     }
 
     private static SoundPlayer CreatePattern(int frequency, int count, int beepMs, int gapMs, double volume)
@@ -152,6 +152,14 @@ public partial class RadarWindow : Window
             BitConverter.GetBytes(sample).CopyTo(data, (beep * (beepSamples + gapSamples) + i) * 2);
         }
         return new SoundPlayer(new MemoryStream(BuildWave(data, sampleRate)));
+    }
+
+    private static SoundPlayer CreateLoadedPlayer(byte[] pcm, int sampleRate)
+    {
+        var stream = new MemoryStream(BuildWave(pcm, sampleRate));
+        var player = new SoundPlayer(stream);
+        player.Load();
+        return player;
     }
 
     private static byte[] BuildWave(byte[] pcm, int sampleRate)
