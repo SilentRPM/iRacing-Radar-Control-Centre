@@ -51,11 +51,12 @@
                     <TextBlock Text="OVERLAY SETTINGS" FontSize="12" FontWeight="Bold" Foreground="#FF30BCEB"/>
 
                     <TextBlock Text="Radar range" Margin="0,20,0,6" Foreground="#FFB9C4D0"/>
-                    <ComboBox x:Name="RangeCombo" SelectedIndex="0" Height="32">
-                        <ComboBoxItem Content="10 metres"/>
-                        <ComboBoxItem Content="20 metres"/>
-                        <ComboBoxItem Content="30 metres"/>
-                        <ComboBoxItem Content="50 metres"/>
+                    <ComboBox x:Name="RangeCombo" SelectedIndex="2" Height="32">
+                        <ComboBoxItem Content="0.5 seconds"/>
+                        <ComboBoxItem Content="1 second"/>
+                        <ComboBoxItem Content="2 seconds"/>
+                        <ComboBoxItem Content="3 seconds"/>
+                        <ComboBoxItem Content="5 seconds"/>
                     </ComboBox>
 
                     <TextBlock Text="Radar size" Margin="0,18,0,6" Foreground="#FFB9C4D0"/>
