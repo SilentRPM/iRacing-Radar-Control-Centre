@@ -207,7 +207,7 @@ public sealed class TelemetryService : IAsyncDisposable
         var gear = ReadInt(client.GetValue("Gear")) ?? 0;
         var indicator = ReadFloat(client.GetValue("ShiftIndicatorPct"));
         var profile = _carProfiles.TryGetValue(playerIndex.Value, out var found)
-            ? found : ("Current car", "unknown-car");
+            ? found : (Name: "Current car", Key: "unknown-car");
         return new ShiftSnapshot(rpm.Value, gear,
             indicator is not null && float.IsFinite(indicator.Value) ? Math.Clamp(indicator.Value, 0f, 1f) : -1,
             profile.Name, profile.Key);
