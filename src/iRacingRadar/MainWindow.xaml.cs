@@ -29,7 +29,7 @@ public partial class MainWindow : Window
             Dispatcher.BeginInvoke(new Action(() => _radar?.SetSnapshot(snapshot)));
     }
 
-    private void OpenRadar_Click(object sender, RoutedEventArgs e)
+    private void ToggleRadar_Click(object sender, RoutedEventArgs e)
     {
         var selectedRange = (RangeCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "10 metres";
         var range = int.TryParse(selectedRange.Split(' ')[0], out var metres) ? metres : 10;
@@ -37,7 +37,11 @@ public partial class MainWindow : Window
         if (_radar is null)
         {
             _radar = new RadarWindow();
-            _radar.Closed += (_, _) => _radar = null;
+            _radar.Closed += (_, _) =>
+            {
+                _radar = null;
+                RadarToggleButton.Content = "Show radar overlay";
+            };
         }
 
         _radar.Configure(
@@ -48,11 +52,20 @@ public partial class MainWindow : Window
             LeftAlertCheck.IsChecked == true,
             RightAlertCheck.IsChecked == true);
 
-        _radar.Show();
-        _radar.Activate();
-        _telemetry.Start();
-        StatusText.Text = "Starting telemetry connection…";
-        StatusText.Foreground = Brushes.LightGoldenrodYellow;
+        if (_radar.IsVisible)
+        {
+            _radar.Hide();
+            RadarToggleButton.Content = "Show radar overlay";
+        }
+        else
+        {
+            _radar.Show();
+            _radar.Activate();
+            RadarToggleButton.Content = "Hide radar overlay";
+            _telemetry.Start();
+            StatusText.Text = "Starting telemetry connection…";
+            StatusText.Foreground = Brushes.LightGoldenrodYellow;
+        }
     }
 
     protected override async void OnClosed(EventArgs e)
