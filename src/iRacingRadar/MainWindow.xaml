@@ -7,6 +7,9 @@
         Icon="/rpm-radar.ico" Background="#FF080A0E" Foreground="#FFF2F5F8">
     <Window.Resources>
         <!-- Runtime theme brushes are replaced by ApplyTheme after window initialization. -->
+        <Color x:Key="AccentColor">#FFE21B2D</Color>
+        <Color x:Key="AccentLightColor">#FFFF6878</Color>
+        <Color x:Key="AccentDarkColor">#FF760E18</Color>
         <SolidColorBrush x:Key="AccentBrush" Color="#FFE21B2D"/>
         <SolidColorBrush x:Key="AccentSoftBrush" Color="#5AE21B2D"/>
         <SolidColorBrush x:Key="AccentDarkBrush" Color="#FF760E18"/>
@@ -140,7 +143,7 @@
             <Setter Property="Padding" Value="12,8"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Effect">
-                <Setter.Value><DropShadowEffect Color="{DynamicResource AccentBrush}" BlurRadius="20" ShadowDepth="0" Opacity="0.8"/></Setter.Value>
+                <Setter.Value><DropShadowEffect Color="{DynamicResource AccentColor}" BlurRadius="20" ShadowDepth="0" Opacity="0.8"/></Setter.Value>
             </Setter>
             <Setter Property="Template">
                 <Setter.Value>
@@ -149,9 +152,9 @@
                                 BorderBrush="{DynamicResource AccentBrush}">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="{DynamicResource AccentLightBrush}" Offset="0"/>
-                                    <GradientStop Color="{DynamicResource AccentBrush}" Offset="0.48"/>
-                                    <GradientStop Color="{DynamicResource AccentDarkBrush}" Offset="1"/>
+                                    <GradientStop Color="{DynamicResource AccentLightColor}" Offset="0"/>
+                                    <GradientStop Color="{DynamicResource AccentColor}" Offset="0.48"/>
+                                    <GradientStop Color="{DynamicResource AccentDarkColor}" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                             <Grid>
@@ -159,7 +162,7 @@
                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
                                                   RecognizesAccessKey="True">
                                     <ContentPresenter.Effect>
-                                        <DropShadowEffect Color="{DynamicResource AccentBrush}" BlurRadius="12" ShadowDepth="0" Opacity="1"/>
+                                        <DropShadowEffect Color="{DynamicResource AccentColor}" BlurRadius="12" ShadowDepth="0" Opacity="1"/>
                                     </ContentPresenter.Effect>
                                 </ContentPresenter>
                             </Grid>
@@ -168,7 +171,7 @@
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="ButtonFace" Property="Opacity" Value="1"/>
                                 <Setter Property="Effect">
-                                    <Setter.Value><DropShadowEffect Color="{DynamicResource AccentBrush}" BlurRadius="28" ShadowDepth="0" Opacity="1"/></Setter.Value>
+                                    <Setter.Value><DropShadowEffect Color="{DynamicResource AccentColor}" BlurRadius="28" ShadowDepth="0" Opacity="1"/></Setter.Value>
                                 </Setter>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
@@ -234,7 +237,7 @@
 
                 <Border Grid.Column="0" Background="#D9151B22" BorderBrush="#FF303A45" BorderThickness="1" CornerRadius="13" Padding="15">
                     <Border CornerRadius="9" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" Padding="13">
-                        <Border.Effect><DropShadowEffect Color="{DynamicResource AccentBrush}" BlurRadius="17" ShadowDepth="0" Opacity="0.18"/></Border.Effect>
+                        <Border.Effect><DropShadowEffect Color="{DynamicResource AccentColor}" BlurRadius="17" ShadowDepth="0" Opacity="0.18"/></Border.Effect>
                         <Grid>
                             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                             <Grid>
@@ -318,7 +321,7 @@
                             </StackPanel>
                             <StackPanel Grid.Row="2">
                                 <Button x:Name="RadarToggleButton" Style="{StaticResource NeonActionButton}" Content="◉   SHOW RADAR OVERLAY" Click="ToggleRadar_Click" Height="50" Margin="0,14,0,14" FontSize="12">
-                                    <Button.Effect><DropShadowEffect Color="{DynamicResource AccentBrush}" BlurRadius="16" ShadowDepth="0" Opacity="0.35"/></Button.Effect>
+                                    <Button.Effect><DropShadowEffect Color="{DynamicResource AccentColor}" BlurRadius="16" ShadowDepth="0" Opacity="0.35"/></Button.Effect>
                                 </Button>
                                 <TextBlock x:Name="StatusText" Text="Telemetry: not connected" Foreground="#FFFFC36B" FontSize="10" TextWrapping="Wrap"/>
                             </StackPanel>

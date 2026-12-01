@@ -120,6 +120,9 @@ public partial class MainWindow : Window
         var color = ThemeColors[Math.Clamp(ThemeCombo.SelectedIndex, 0, 3)];
         var accentLight = BlendColor(color, Colors.White, 0.28);
         var accentDark = BlendColor(color, Colors.Black, 0.48);
+        Resources["AccentColor"] = color;
+        Resources["AccentLightColor"] = accentLight;
+        Resources["AccentDarkColor"] = accentDark;
         Resources["AccentBrush"] = new SolidColorBrush(color);
         Resources["AccentSoftBrush"] = new SolidColorBrush(Color.FromArgb(90, color.R, color.G, color.B));
         Resources["AccentDarkBrush"] = new SolidColorBrush(accentDark);
