@@ -1,0 +1,1 @@
+This workflow publishes the Windows x64 WPF application as a self-contained single-file deployment and wraps it in an Inno Setup installer. The .NET SDK and Inno Setup are used only on the GitHub-hosted build runner, not on the user's PC.
