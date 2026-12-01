@@ -12,7 +12,8 @@ public sealed record RadarSnapshot(
     int PlayerRacePosition,
     int CarsLeft,
     int CarsRight,
-    IReadOnlyList<RadarCar> NearbyCars);
+    IReadOnlyList<RadarCar> NearbyCars,
+    bool BlueFlagActive);
 
 /// <summary>
 /// Reads live iRacing shared-memory telemetry through the maintained .NET SDK.
@@ -124,6 +125,9 @@ public sealed class TelemetryService : IAsyncDisposable
             !float.IsFinite(playerEstimatedTime) || playerEstimatedTime < 0)
             return null;
 
+        var sessionFlags = ReadInt(client.GetValue("SessionFlags")) ?? 0;
+        var blueFlagActive = (sessionFlags & 0x20) != 0;
+
         var sideState = ReadInt(client.GetValue("CarLeftRight")) ?? 0;
         var (carsLeft, carsRight) = sideState switch
         {
@@ -170,7 +174,8 @@ public sealed class TelemetryService : IAsyncDisposable
             positions[playerCarIndex.Value],
             carsLeft,
             carsRight,
-            nearby.OrderBy(car => Math.Abs(car.DeltaSeconds)).ToArray());
+            nearby.OrderBy(car => Math.Abs(car.DeltaSeconds)).ToArray(),
+            blueFlagActive);
     }
 
     private static int? ReadInt(object? value) => value switch

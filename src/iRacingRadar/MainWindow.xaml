@@ -70,6 +70,12 @@
                     <CheckBox x:Name="LeftAlertCheck" Content="Left-side proximity alerts" IsChecked="True" Margin="0,12,0,0"/>
                     <CheckBox x:Name="RightAlertCheck" Content="Right-side proximity alerts" IsChecked="True" Margin="0,10,0,0"/>
 
+                    <CheckBox x:Name="BlueFlagAlertCheck" Content="Blue flag voice alert" IsChecked="True" Margin="0,18,0,0"/>
+                    <TextBlock Text="Blue flag voice volume" Margin="0,10,0,4" Foreground="#FFB9C4D0"/>
+                    <DockPanel Margin="0,2,0,8">
+                        <TextBlock x:Name="BlueFlagVolumeText" Text="80%" Width="42" DockPanel.Dock="Right" TextAlignment="Right"/>
+                        <Slider x:Name="BlueFlagVolumeSlider" Minimum="0" Maximum="100" Value="80" ValueChanged="VolumeSlider_ValueChanged"/>
+                    </DockPanel>
                     <Expander Header="ALERT VOLUME" IsExpanded="True" Margin="0,18,0,0" Foreground="#FF30BCEB">
                         <StackPanel Margin="0,10,0,0">
                             <TextBlock Text="Rear warning" Foreground="#FFB9C4D0"/>

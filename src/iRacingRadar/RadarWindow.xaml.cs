@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using System.Speech.Synthesis;
 
 namespace iRacingRadar;
 
@@ -24,6 +25,9 @@ public partial class RadarWindow : Window
     private SoundPlayer _leftSideSound = CreateTone(430, 1000, 0.16, false);
     private SoundPlayer _rightSideSound = CreateTone(650, 1000, 0.16, false);
     private SoundPlayer _behindSound = CreatePattern(520, 2, 140, 120, 0.55);
+    private readonly SpeechSynthesizer _blueFlagVoice = new();
+    private bool _blueFlagAlertEnabled = true;
+    private bool _wasBlueFlag;
 
     public RadarWindow()
     {
@@ -32,11 +36,14 @@ public partial class RadarWindow : Window
     }
 
     public void Configure(double rangeSeconds, double size, double opacity, bool topmost,
-        bool leftAlerts, bool rightAlerts, double rearVolume, double leftVolume, double rightVolume)
+        bool leftAlerts, bool rightAlerts, double rearVolume, double leftVolume, double rightVolume,
+        bool blueFlagAlertEnabled, double blueFlagVolume)
     {
         _rangeSeconds = Math.Clamp(rangeSeconds, 0.25, 5.0);
         _leftAlerts = leftAlerts;
         _rightAlerts = rightAlerts;
+        _blueFlagAlertEnabled = blueFlagAlertEnabled;
+        _blueFlagVoice.Volume = (int)Math.Round(Math.Clamp(blueFlagVolume, 0, 1) * 100);
         UpdateSoundVolumes(rearVolume, leftVolume, rightVolume);
         Width = size;
         Height = size;
@@ -54,6 +61,8 @@ public partial class RadarWindow : Window
             StopAllSounds();
             _wasLeftOccupied = _wasRightOccupied = _wasClose = false;
             _wasLeftSide = _wasRightSide = false;
+            _wasBlueFlag = false;
+            _blueFlagVoice.SpeakAsyncCancelAll();
             _hasPreviousSnapshot = false;
         }
     }
@@ -71,6 +80,7 @@ public partial class RadarWindow : Window
         var right = snapshot.CarsRight > 0;
         var ahead = snapshot.NearbyCars.Any(car => car.DeltaSeconds > 0 && car.DeltaSeconds <= 0.5);
         var behind = snapshot.NearbyCars.Any(car => car.DeltaSeconds < 0 && car.DeltaSeconds >= -2.0);
+        var blueFlag = snapshot.BlueFlagActive;
 
         if (!_alertsEnabled)
         {
@@ -84,12 +94,14 @@ public partial class RadarWindow : Window
         if (_hasPreviousSnapshot)
         {
             if (behind && !_wasCloseBehind) PlayPattern(_behindSound);
+            if (_blueFlagAlertEnabled && blueFlag && !_wasBlueFlag) SpeakBlueFlag();
         }
 
         SetSideSound(_leftSideSound, _leftAlerts && left, ref _wasLeftSide);
         SetSideSound(_rightSideSound, _rightAlerts && right, ref _wasRightSide);
 
         _wasCloseBehind = behind;
+        _wasBlueFlag = blueFlag;
         _wasLeftOccupied = left;
         _wasRightOccupied = right;
         _wasClose = ahead;
@@ -114,6 +126,16 @@ public partial class RadarWindow : Window
         if (active && !wasActive) player.PlayLooping();
         else if (!active && wasActive) player.Stop();
         wasActive = active;
+    }
+
+    private void SpeakBlueFlag()
+    {
+        try
+        {
+            _blueFlagVoice.SpeakAsyncCancelAll();
+            _blueFlagVoice.SpeakAsync("Blue flag");
+        }
+        catch (InvalidOperationException) { }
     }
 
     private void PlayPattern(SoundPlayer player)
@@ -380,6 +402,7 @@ public partial class RadarWindow : Window
         _leftSideSound.Dispose();
         _rightSideSound.Dispose();
         _behindSound.Dispose();
+        _blueFlagVoice.Dispose();
         base.OnClosed(e);
     }
 
