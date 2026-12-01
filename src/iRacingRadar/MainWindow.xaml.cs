@@ -73,7 +73,12 @@ public partial class MainWindow : Window
 
     private void VolumeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (FrontVolumeText is null) return;
+        // WPF can raise ValueChanged while InitializeComponent is still creating
+        // named controls. Wait until every slider and label has been initialized.
+        if (FrontVolumeText is null || RearVolumeText is null || LeftVolumeText is null || RightVolumeText is null ||
+            FrontVolumeSlider is null || RearVolumeSlider is null || LeftVolumeSlider is null || RightVolumeSlider is null)
+            return;
+
         FrontVolumeText.Text = $"{FrontVolumeSlider.Value:0}%";
         RearVolumeText.Text = $"{RearVolumeSlider.Value:0}%";
         LeftVolumeText.Text = $"{LeftVolumeSlider.Value:0}%";
