@@ -10,10 +10,6 @@
    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
    <Grid>
     <TextBlock x:Name="CarNameText" Text="WAITING FOR iRACING" Foreground="#FFADB8C3" FontSize="10" FontWeight="Bold" VerticalAlignment="Center"/>
-    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-     <Button Content="—" Width="30" Height="22" Background="Transparent" Padding="0" Click="Minimize_Click"/>
-     <Button Content="×" Width="30" Height="22" Background="Transparent" Padding="0" Click="Close_Click"/>
-    </StackPanel>
    </Grid>
    <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="4,8">
     <TextBlock x:Name="RpmText" Text="0" FontSize="42" FontWeight="Black" Foreground="#FFF3F6F9" HorizontalAlignment="Center"/>
