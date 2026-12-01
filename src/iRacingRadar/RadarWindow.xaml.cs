@@ -100,21 +100,43 @@ public partial class RadarWindow : Window
                 .Take(12)
                 .ToList();
 
-            for (var index = 0; index < visibleCars.Count; index++)
+            // Keep cars at similar longitudinal distances visually separate.
+            // Horizontal offsets here are only for legibility, not measured lane positions:
+            // the standard iRacing SDK does not expose each opponent's lateral world position.
+            var plottedCars = visibleCars
+                .Select((car, index) => new
+                {
+                    Car = car,
+                    Index = index,
+                    Y = cy - Math.Clamp(car.DeltaMetres / _rangeMetres, -1.0, 1.0) * radius * 0.88
+                })
+                .ToList();
+
+            for (var index = 0; index < plottedCars.Count; index++)
             {
-                var car = visibleCars[index];
-                var fraction = Math.Clamp(car.DeltaMetres / _rangeMetres, -1.0, 1.0);
-                var y = cy - fraction * radius * 0.88;
+                var plotted = plottedCars[index];
+                var car = plotted.Car;
+                var y = plotted.Y;
                 var close = Math.Abs(car.DeltaMetres) <= Math.Min(10, _rangeMetres);
+
+                var sameBand = plottedCars
+                    .Where(other => Math.Abs(other.Y - y) < 18)
+                    .OrderBy(other => other.Index)
+                    .ToList();
+                var bandIndex = sameBand.FindIndex(other => other.Index == plotted.Index);
+                var xOffset = (bandIndex - (sameBand.Count - 1) / 2.0) * 18.0;
+                var x = Math.Clamp(cx + xOffset, cx - radius * 0.55, cx + radius * 0.55);
+
                 var dot = new Ellipse
                 {
                     Width = 12,
                     Height = 12,
                     Fill = close ? Brushes.Orange : Brushes.LimeGreen,
                     Stroke = Brushes.White,
-                    StrokeThickness = 0.8
+                    StrokeThickness = 0.8,
+                    ToolTip = $"Car #{car.CarNumber}: {Math.Abs(car.DeltaMetres):0}m {(car.DeltaMetres >= 0 ? "ahead" : "behind")}. Side position unavailable from standard telemetry."
                 };
-                Canvas.SetLeft(dot, cx - dot.Width / 2);
+                Canvas.SetLeft(dot, x - dot.Width / 2);
                 Canvas.SetTop(dot, y - dot.Height / 2);
                 RadarCanvas.Children.Add(dot);
 
@@ -123,7 +145,7 @@ public partial class RadarWindow : Window
                 var label = $"{positionLabel}  #{car.CarNumber}  {Math.Abs(car.DeltaMetres):0}m {direction}";
                 var labelBrush = close ? Brushes.Orange : Brushes.White;
                 var labelY = y + (index % 2 == 0 ? -17 : 5);
-                AddText(label, cx + 10, labelY, labelBrush, 9);
+                AddText(label, x + 10, labelY, labelBrush, 9);
             }
 
             var player = new Border
