@@ -1,7 +1,6 @@
 <Application x:Class="iRacingRadar.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             StartupUri="MainWindow.xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <Application.Resources>
     <SolidColorBrush x:Key="AccentBrush" Color="#FF35BCEB"/>
     <SolidColorBrush x:Key="PanelBrush" Color="#FF1B2028"/>
