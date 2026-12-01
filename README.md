@@ -1,21 +1,19 @@
 # iRacing Radar Control Centre
 
-A Windows desktop launcher and floating radar overlay for iRacing.
+A Windows x64 launcher and floating radar overlay for iRacing, developed under the SilentRPM name.
 
-## Goal
-Show nearby cars relative to the player's car, including cars alongside, with race-position labels and configurable proximity alerts.
+## Current prototype
+- WPF launcher with configurable radar range, size, opacity, and always-on-top mode.
+- Floating radar overlay with front/rear traffic markers and iRacing spotter left/right occupancy indicators.
+- Race-position and car-number labels for cars found in the nearby track-distance window.
+- Entry-based left/right and close-car sound alerts.
+- Live telemetry read through the iRacing shared-memory interface using [SVappsLAB.iRacingTelemetrySDK](https://github.com/SVappsLAB/iRacingTelemetrySDK) (Apache-2.0).
 
-## Build
-GitHub Actions builds a self-contained Windows x64 application and packages it in a Windows installer. The end user does not need to install the .NET SDK or .NET runtime.
+## Important positioning note
+iRacing telemetry provides each car's lap-distance percentage and race position, plus a separate spotter signal for cars alongside. This prototype plots the longitudinal track-distance gap and displays left/right occupancy separately. It does not claim to know each opponent's exact lateral lane coordinate.
 
-## Current development status
-This repository contains the initial desktop application shell. Live iRacing telemetry, opponent-relative positioning, and proximity alerts still need to be integrated and validated in-session. The radar preview is illustrative until that work is complete.
+## Install
+A Windows x64 installer is built by GitHub Actions as a self-contained deployment. The .NET SDK and Inno Setup are used only on the hosted build runner. The user does not need to install .NET, the .NET SDK, or the runtime.
 
-## Planned features
-- Separate launcher/settings window and floating radar
-- Movable, always-on-top radar overlay
-- Nearby-car indicators, including left/right/alongside positions
-- Race-position labels
-- Adjustable radar range, size, and transparency
-- Proximity alerts with independent left/right controls
-- Standalone Windows x64 installer
+## Build / release status
+The installer pipeline is being verified. The first downloadable build should be treated as an early prototype until it has been tested in a live iRacing session. The radar may display a waiting status when iRacing is closed or telemetry is unavailable.
