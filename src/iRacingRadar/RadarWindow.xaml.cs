@@ -10,7 +10,7 @@ namespace iRacingRadar;
 
 public partial class RadarWindow : Window
 {
-    private int _rangeMetres = 10;
+    private double _rangeSeconds = 2.0;
     private bool _leftAlerts;
     private bool _rightAlerts;
     private RadarSnapshot? _snapshot;
@@ -23,8 +23,8 @@ public partial class RadarWindow : Window
     private bool _wasRightSide;
     private readonly SoundPlayer _leftSideSound = CreateTone(430, 110, 0.16, true);
     private readonly SoundPlayer _rightSideSound = CreateTone(650, 110, 0.16, true);
-    private readonly SoundPlayer _behindSound = CreatePattern(880, 3, 90, 90, 0.55);
-    private readonly SoundPlayer _aheadSound = CreatePattern(1040, 2, 90, 100, 0.55);
+    private readonly SoundPlayer _behindSound = CreatePattern(520, 3, 140, 120, 0.55);
+    private readonly SoundPlayer _aheadSound = CreatePattern(1250, 2, 65, 85, 0.55);
 
     public RadarWindow()
     {
@@ -32,17 +32,17 @@ public partial class RadarWindow : Window
         Loaded += (_, _) => DrawRadar();
     }
 
-    public void Configure(int rangeMetres, double size, double opacity, bool topmost,
+    public void Configure(double rangeSeconds, double size, double opacity, bool topmost,
         bool leftAlerts, bool rightAlerts)
     {
-        _rangeMetres = Math.Max(1, rangeMetres);
+        _rangeSeconds = Math.Clamp(rangeSeconds, 0.25, 5.0);
         _leftAlerts = leftAlerts;
         _rightAlerts = rightAlerts;
         Width = size;
         Height = size;
         Opacity = Math.Clamp(opacity, 0.4, 1.0);
         Topmost = topmost;
-        Title = $"iRacing Radar • {_rangeMetres}m";
+        Title = $"iRacing Radar • {_rangeSeconds:0.##}s";
         DrawRadar();
     }
 
@@ -69,8 +69,8 @@ public partial class RadarWindow : Window
     {
         var left = snapshot.CarsLeft > 0;
         var right = snapshot.CarsRight > 0;
-        var ahead = snapshot.NearbyCars.Any(car => car.DeltaMetres >= 0 && car.DeltaMetres <= 10);
-        var behind = snapshot.NearbyCars.Any(car => car.DeltaMetres < 0 && car.DeltaMetres >= -50);
+        var ahead = snapshot.NearbyCars.Any(car => car.DeltaSeconds > 0 && car.DeltaSeconds <= 0.5);
+        var behind = snapshot.NearbyCars.Any(car => car.DeltaSeconds < 0 && car.DeltaSeconds >= -2.0);
 
         if (!_alertsEnabled)
         {
@@ -214,8 +214,8 @@ public partial class RadarWindow : Window
             DrawSideIndicator(cx + radius * 0.72, cy, "RIGHT", _snapshot.CarsRight);
 
             var visibleCars = _snapshot.NearbyCars
-                .Where(car => Math.Abs(car.DeltaMetres) <= _rangeMetres)
-                .OrderBy(car => Math.Abs(car.DeltaMetres))
+                .Where(car => Math.Abs(car.DeltaSeconds) <= _rangeSeconds)
+                .OrderBy(car => Math.Abs(car.DeltaSeconds))
                 .Take(12)
                 .ToList();
 
@@ -227,7 +227,7 @@ public partial class RadarWindow : Window
                 {
                     Car = car,
                     Index = index,
-                    Y = cy - Math.Clamp(car.DeltaMetres / _rangeMetres, -1.0, 1.0) * radius * 0.88
+                    Y = cy - Math.Clamp(car.DeltaSeconds / _rangeSeconds, -1.0, 1.0) * radius * 0.88
                 })
                 .ToList();
 
@@ -236,7 +236,7 @@ public partial class RadarWindow : Window
                 var plotted = plottedCars[index];
                 var car = plotted.Car;
                 var y = plotted.Y;
-                var close = Math.Abs(car.DeltaMetres) <= Math.Min(10, _rangeMetres);
+                var close = Math.Abs(car.DeltaSeconds) <= Math.Min(0.5, _rangeSeconds);
 
                 var sameBand = plottedCars
                     .Where(other => Math.Abs(other.Y - y) < 18)
@@ -253,15 +253,15 @@ public partial class RadarWindow : Window
                     Fill = close ? Brushes.Orange : Brushes.LimeGreen,
                     Stroke = Brushes.White,
                     StrokeThickness = 0.8,
-                    ToolTip = $"Car #{car.CarNumber}: {Math.Abs(car.DeltaMetres):0}m {(car.DeltaMetres >= 0 ? "ahead" : "behind")}. Side position unavailable from standard telemetry."
+                    ToolTip = $"Car #{car.CarNumber}: {Math.Abs(car.DeltaSeconds):0.00}s {(car.DeltaSeconds >= 0 ? "ahead" : "behind")}. Side position unavailable from standard telemetry."
                 };
                 Canvas.SetLeft(dot, x - dot.Width / 2);
                 Canvas.SetTop(dot, y - dot.Height / 2);
                 RadarCanvas.Children.Add(dot);
 
-                var direction = car.DeltaMetres >= 0 ? "AHEAD" : "BEHIND";
+                var direction = car.DeltaSeconds >= 0 ? "AHEAD" : "BEHIND";
                 var positionLabel = car.RacePosition > 0 ? $"P{car.RacePosition}" : "PIT/UNK";
-                var label = $"{positionLabel}  #{car.CarNumber}  {Math.Abs(car.DeltaMetres):0}m {direction}";
+                var label = $"{positionLabel}  #{car.CarNumber}  {Math.Abs(car.DeltaSeconds):0.00}s {direction}";
                 var labelBrush = close ? Brushes.Orange : Brushes.White;
                 var labelY = y + (index % 2 == 0 ? -17 : 5);
                 AddText(label, x + 10, labelY, labelBrush, 9);
@@ -281,7 +281,7 @@ public partial class RadarWindow : Window
             RadarCanvas.Children.Add(player);
             AddText($"YOU • P{_snapshot.PlayerRacePosition}", cx, cy + 20, Brushes.White, 9, centered: true);
 
-            FooterText.Text = $"{_snapshot.TrackName}  •  P{_snapshot.PlayerRacePosition}  •  RANGE {_rangeMetres}m";
+            FooterText.Text = $"{_snapshot.TrackName}  •  P{_snapshot.PlayerRacePosition}  •  RANGE {_rangeSeconds:0.##}s";
             FooterText.Foreground = Brushes.LightGreen;
         }
         else
