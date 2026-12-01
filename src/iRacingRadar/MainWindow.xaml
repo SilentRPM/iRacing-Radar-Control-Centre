@@ -49,27 +49,9 @@
         </Style>
     </Window.Resources>
 
-    <Grid Background="{StaticResource CarbonBrush}">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="30"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
-        <Rectangle Grid.RowSpan="2" Fill="#CC070A0F"/>
-        <Border Grid.Row="0" Background="#FF080A0E" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
-            <Grid>
-                <TextBlock Text="RPM RADAR  •  RADAR PER MINUTE" Foreground="#FFB7C1CB"
-                           FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Margin="14,0,0,0"/>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Content="—" Width="42" Height="30" Background="Transparent" Foreground="#FFD7DEE6"
-                            FontSize="14" FontWeight="Normal" Click="Minimize_Click"/>
-                    <Button Content="□" Width="42" Height="30" Background="Transparent" Foreground="#FFD7DEE6"
-                            FontSize="12" FontWeight="Normal" Click="Maximize_Click"/>
-                    <Button Content="×" Width="42" Height="30" Background="Transparent" Foreground="#FFD7DEE6"
-                            FontSize="16" FontWeight="Normal" Click="Close_Click"/>
-                </StackPanel>
-            </Grid>
-        </Border>
-        <Grid Grid.Row="1" Margin="26,22,26,18">
+    <Grid Background="{StaticResource CarbonBrush}" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+        <Rectangle Fill="#CC070A0F"/>
+        <Grid Margin="26,22,26,18">
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 
             <Grid Margin="0,0,0,20">
@@ -197,5 +179,13 @@
                 <TextBlock Grid.Column="1" Text="READ-ONLY iRACING TELEMETRY" Foreground="#FF697785" FontSize="9" HorizontalAlignment="Right"/>
             </Grid>
         </Grid>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,3,8,0">
+            <Button Content="—" Width="42" Height="28" Background="Transparent" Foreground="#FFD7DEE6"
+                    FontSize="14" FontWeight="Normal" Click="Minimize_Click"/>
+            <Button Content="□" Width="42" Height="28" Background="Transparent" Foreground="#FFD7DEE6"
+                    FontSize="12" FontWeight="Normal" Click="Maximize_Click"/>
+            <Button Content="×" Width="42" Height="28" Background="Transparent" Foreground="#FFD7DEE6"
+                    FontSize="16" FontWeight="Normal" Click="Close_Click"/>
+        </StackPanel>
     </Grid>
 </Window>
