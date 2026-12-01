@@ -1,4 +1,5 @@
-using System.Speech.Synthesis;
+using System.IO;
+using System.Media;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -17,7 +18,13 @@ public partial class RadarWindow : Window
     private bool _wasLeftOccupied;
     private bool _wasRightOccupied;
     private bool _wasClose;
-    private readonly SpeechSynthesizer _spotterVoice = new();
+    private bool _alertsEnabled;
+    private bool _wasLeftSide;
+    private bool _wasRightSide;
+    private readonly SoundPlayer _leftSideSound = CreateTone(430, 110, 0.10, true);
+    private readonly SoundPlayer _rightSideSound = CreateTone(650, 110, 0.10, true);
+    private readonly SoundPlayer _behindSound = CreatePattern(880, 3, 90, 90, 0.55);
+    private readonly SoundPlayer _aheadSound = CreatePattern(1040, 2, 90, 100, 0.55);
 
     public RadarWindow()
     {
@@ -39,6 +46,18 @@ public partial class RadarWindow : Window
         DrawRadar();
     }
 
+    public void SetAlertsEnabled(bool enabled)
+    {
+        _alertsEnabled = enabled;
+        if (!enabled)
+        {
+            StopAllSounds();
+            _wasLeftOccupied = _wasRightOccupied = _wasClose = false;
+            _wasLeftSide = _wasRightSide = false;
+            _hasPreviousSnapshot = false;
+        }
+    }
+
     public void SetSnapshot(RadarSnapshot snapshot)
     {
         _snapshot = snapshot;
@@ -50,32 +69,110 @@ public partial class RadarWindow : Window
     {
         var left = snapshot.CarsLeft > 0;
         var right = snapshot.CarsRight > 0;
-        var close = snapshot.NearbyCars.Any(car => Math.Abs(car.DeltaMetres) <= Math.Min(10, _rangeMetres));
+        var ahead = snapshot.NearbyCars.Any(car => car.DeltaMetres >= 0 && car.DeltaMetres <= 10);
+        var behind = snapshot.NearbyCars.Any(car => car.DeltaMetres < 0 && car.DeltaMetres >= -50);
+
+        if (!_alertsEnabled)
+        {
+            _wasLeftOccupied = left;
+            _wasRightOccupied = right;
+            _wasClose = ahead;
+            _hasPreviousSnapshot = true;
+            return;
+        }
 
         if (_hasPreviousSnapshot)
         {
-            if (_leftAlerts && left && !_wasLeftOccupied) SpeakSpotter("Car left");
-            if (_rightAlerts && right && !_wasRightOccupied) SpeakSpotter("Car right");
-            if (close && !_wasClose) SpeakSpotter("Car close");
+            if (behind && !_wasCloseBehind) PlayPattern(_behindSound);
+            if (ahead && !_wasCloseAhead) PlayPattern(_aheadSound);
         }
 
+        SetSideSound(_leftSideSound, _leftAlerts && left, ref _wasLeftSide);
+        SetSideSound(_rightSideSound, _rightAlerts && right, ref _wasRightSide);
+
+        _wasCloseBehind = behind;
+        _wasCloseAhead = ahead;
         _wasLeftOccupied = left;
         _wasRightOccupied = right;
-        _wasClose = close;
+        _wasClose = ahead;
         _hasPreviousSnapshot = true;
     }
 
-    private void SpeakSpotter(string message)
+    private bool _wasCloseBehind;
+    private bool _wasCloseAhead;
+
+    private static void SetSideSound(SoundPlayer player, bool active, ref bool wasActive)
     {
-        try
+        if (active && !wasActive) player.PlayLooping();
+        else if (!active && wasActive) player.Stop();
+        wasActive = active;
+    }
+
+    private void PlayPattern(SoundPlayer player)
+    {
+        try { player.Play(); }
+        catch (InvalidOperationException) { }
+    }
+
+    private void StopAllSounds()
+    {
+        _leftSideSound.Stop();
+        _rightSideSound.Stop();
+        _behindSound.Stop();
+        _aheadSound.Stop();
+    }
+
+    private static SoundPlayer CreateTone(int frequency, int durationMs, double volume, bool repeating)
+    {
+        var sampleRate = 22050;
+        var onSamples = sampleRate * durationMs / 1000;
+        var offSamples = repeating ? sampleRate * 130 / 1000 : 0;
+        var samples = onSamples + offSamples;
+        var data = new byte[samples * 2];
+        var amplitude = (short)(short.MaxValue * Math.Clamp(volume, 0, 1));
+        for (var i = 0; i < onSamples; i++)
         {
-            _spotterVoice.SpeakAsyncCancelAll();
-            _spotterVoice.SpeakAsync(message);
+            var sample = (short)(amplitude * Math.Sin(2 * Math.PI * frequency * i / sampleRate));
+            BitConverter.GetBytes(sample).CopyTo(data, i * 2);
         }
-        catch (InvalidOperationException)
+        return new SoundPlayer(new MemoryStream(BuildWave(data, sampleRate)));
+    }
+
+    private static SoundPlayer CreatePattern(int frequency, int count, int beepMs, int gapMs, double volume)
+    {
+        var sampleRate = 22050;
+        var beepSamples = sampleRate * beepMs / 1000;
+        var gapSamples = sampleRate * gapMs / 1000;
+        var data = new byte[(beepSamples * count + gapSamples * (count - 1)) * 2];
+        var amplitude = (short)(short.MaxValue * Math.Clamp(volume, 0, 1));
+        for (var beep = 0; beep < count; beep++)
+        for (var i = 0; i < beepSamples; i++)
         {
-            // Keep the radar running if Windows speech is temporarily unavailable.
+            var sample = (short)(amplitude * Math.Sin(2 * Math.PI * frequency * i / sampleRate));
+            BitConverter.GetBytes(sample).CopyTo(data, (beep * (beepSamples + gapSamples) + i) * 2);
         }
+        return new SoundPlayer(new MemoryStream(BuildWave(data, sampleRate)));
+    }
+
+    private static byte[] BuildWave(byte[] pcm, int sampleRate)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(System.Text.Encoding.ASCII.GetBytes("RIFF"));
+        writer.Write(36 + pcm.Length);
+        writer.Write(System.Text.Encoding.ASCII.GetBytes("WAVEfmt "));
+        writer.Write(16);
+        writer.Write((short)1);
+        writer.Write((short)1);
+        writer.Write(sampleRate);
+        writer.Write(sampleRate * 2);
+        writer.Write((short)2);
+        writer.Write((short)16);
+        writer.Write(System.Text.Encoding.ASCII.GetBytes("data"));
+        writer.Write(pcm.Length);
+        writer.Write(pcm);
+        writer.Flush();
+        return stream.ToArray();
     }
 
     private void RadarCanvas_SizeChanged(object sender, SizeChangedEventArgs e) => DrawRadar();
@@ -264,7 +361,11 @@ public partial class RadarWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
-        _spotterVoice.Dispose();
+        StopAllSounds();
+        _leftSideSound.Dispose();
+        _rightSideSound.Dispose();
+        _behindSound.Dispose();
+        _aheadSound.Dispose();
         base.OnClosed(e);
     }
 
