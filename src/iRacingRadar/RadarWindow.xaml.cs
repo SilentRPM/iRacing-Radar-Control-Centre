@@ -104,7 +104,7 @@ public partial class RadarWindow : Window
         var left = snapshot.CarsLeft > 0;
         var right = snapshot.CarsRight > 0;
         var ahead = snapshot.NearbyCars.Any(car => car.DeltaSeconds > 0 && car.DeltaSeconds <= 0.5);
-        var behind = snapshot.NearbyCars.Any(car => car.DeltaSeconds < 0 && car.DeltaSeconds >= -2.0);
+        var behind = snapshot.NearbyCars.Any(car => car.DeltaSeconds < 0 && car.DeltaSeconds >= -_rangeSeconds);
         var blueFlag = snapshot.BlueFlagActive;
 
         if (!_alertsEnabled)
