@@ -177,6 +177,11 @@ public sealed class TelemetryService : IAsyncDisposable
         int number => number,
         short number => number,
         byte number => number,
+        long number when number >= int.MinValue && number <= int.MaxValue => (int)number,
+        int[] numbers when numbers.Length > 0 => numbers[0],
+        short[] numbers when numbers.Length > 0 => numbers[0],
+        byte[] numbers when numbers.Length > 0 => numbers[0],
+        long[] numbers when numbers.Length > 0 && numbers[0] >= int.MinValue && numbers[0] <= int.MaxValue => (int)numbers[0],
         _ => null
     };
 
