@@ -34,13 +34,16 @@ public partial class ShiftLightWindow : Window
             foreach (var light in _lights) light.Fill = new SolidColorBrush(Color.FromRgb(38, 49, 59));
             return;
         }
+
         var pct = Math.Clamp(snapshot.ShiftIndicator, 0, 1);
-        var active = (int)Math.Ceiling(pct * _lights.Count);
+        // Some car implementations stop just short of 100%; treat the top 10% as the final shift-light stage.
+        var active = pct >= 0.90 ? _lights.Count : (int)Math.Ceiling(pct * _lights.Count);
         for (var i = 0; i < _lights.Count; i++)
             _lights[i].Fill = i >= active ? new SolidColorBrush(Color.FromRgb(38, 49, 59))
                 : i < 4 ? Brushes.LimeGreen : i < 7 ? Brushes.Gold : Brushes.Red;
-        ShiftStatusText.Text = pct >= .98 ? "SHIFT" : $"SHIFT INDICATOR  {pct:P0}";
-        ShiftStatusText.Foreground = pct >= .98 ? Brushes.Red : Brushes.LightGray;
+
+        ShiftStatusText.Text = pct >= .90 ? "SHIFT" : $"SHIFT INDICATOR  {pct:P0}";
+        ShiftStatusText.Foreground = pct >= .90 ? Brushes.Red : Brushes.LightGray;
     }
 
     private void Panel_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
