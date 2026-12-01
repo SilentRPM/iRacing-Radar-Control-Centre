@@ -22,7 +22,8 @@ jobs:
 
       - name: Prepare RPM Radar application icon
         shell: pwsh
-        run: [System.IO.File]::WriteAllBytes('src/iRacingRadar/rpm-radar.ico', [Convert]::FromBase64String((Get-Content 'src/iRacingRadar/rpm-radar.ico.b64' -Raw)))
+        run: |
+          [System.IO.File]::WriteAllBytes('src/iRacingRadar/rpm-radar.ico', [Convert]::FromBase64String((Get-Content 'src/iRacingRadar/rpm-radar.ico.b64' -Raw)))
 
       - name: Publish self-contained Windows x64 application
         shell: pwsh
