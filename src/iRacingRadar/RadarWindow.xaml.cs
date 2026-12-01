@@ -248,11 +248,9 @@ public partial class RadarWindow : Window
         Canvas.SetTop(block, y);
     }
 
-    private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    private void Overlay_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (e.LeftButton == MouseButtonState.Pressed)
             DragMove();
     }
-
-    private void Close_Click(object sender, RoutedEventArgs e) => Hide();
 }
