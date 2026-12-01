@@ -115,6 +115,7 @@ public sealed class TelemetryService : IAsyncDisposable
         var trackPercentages = client.GetValue("CarIdxLapDistPct") as float[];
         var estimatedTimes = client.GetValue("CarIdxEstTime") as float[];
         var positions = client.GetValue("CarIdxPosition") as int[];
+        var onPitRoad = client.GetValue("CarIdxOnPitRoad") as bool[];
         if (trackPercentages is null || estimatedTimes is null ||
             playerCarIndex.Value >= trackPercentages.Length || playerCarIndex.Value >= estimatedTimes.Length)
             return null;
@@ -147,7 +148,8 @@ public sealed class TelemetryService : IAsyncDisposable
             // Lap distance is the key requirement for radar placement. Race position
             // can be zero/unavailable for cars in the pits or not yet classified,
             // so it must not cause an otherwise valid nearby car to be discarded.
-            if (index == playerCarIndex.Value || index >= estimatedTimes.Length)
+            if (index == playerCarIndex.Value || index >= estimatedTimes.Length ||
+                (onPitRoad is not null && index < onPitRoad.Length && onPitRoad[index]))
                 continue;
 
             var otherPercent = trackPercentages[index];
