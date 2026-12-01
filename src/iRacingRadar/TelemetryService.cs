@@ -7,6 +7,8 @@ namespace iRacingRadar;
 
 public sealed record RadarCar(int CarIndex, string CarNumber, int RacePosition, double DeltaSeconds);
 
+public sealed record ShiftSnapshot(float Rpm, int Gear, double ShiftIndicator, string CarName, string CarKey);
+
 public sealed record RadarSnapshot(
     string TrackName,
     int PlayerRacePosition,
@@ -26,9 +28,11 @@ public sealed class TelemetryService : IAsyncDisposable
     private CancellationTokenSource? _cancellation;
     private Task? _monitorTask;
     private string _trackName = "Waiting for session";
+    private readonly ConcurrentDictionary<int, (string Name, string Key)> _carProfiles = new();
 
     public event Action<string>? StatusChanged;
     public event Action<RadarSnapshot>? SnapshotUpdated;
+    public event Action<ShiftSnapshot>? ShiftSnapshotUpdated;
 
     public void Start()
     {
@@ -62,10 +66,20 @@ public sealed class TelemetryService : IAsyncDisposable
                     _trackName = session.WeekendInfo?.TrackDisplayName ?? "iRacing session";
 
                     _carNumbers.Clear();
+                    _carProfiles.Clear();
                     foreach (var driver in session.DriverInfo?.Drivers ?? [])
                     {
                         if (driver.CarIdx >= 0 && !string.IsNullOrWhiteSpace(driver.CarNumber))
                             _carNumbers[driver.CarIdx] = driver.CarNumber;
+                        if (driver.CarIdx >= 0)
+                        {
+                            var type = driver.GetType();
+                            var path = type.GetProperty("CarPath")?.GetValue(driver)?.ToString();
+                            var name = type.GetProperty("CarScreenName")?.GetValue(driver)?.ToString()
+                                ?? type.GetProperty("CarName")?.GetValue(driver)?.ToString()
+                                ?? path ?? "Current car";
+                            _carProfiles[driver.CarIdx] = (name, string.IsNullOrWhiteSpace(path) ? name : path);
+                        }
                     }
 
                     StatusChanged?.Invoke($"Session loaded • {_trackName}");
@@ -78,6 +92,9 @@ public sealed class TelemetryService : IAsyncDisposable
                         var snapshot = BuildSnapshot(client);
                         if (snapshot is not null)
                             SnapshotUpdated?.Invoke(snapshot);
+                        var shiftSnapshot = BuildShiftSnapshot(client);
+                        if (shiftSnapshot is not null)
+                            ShiftSnapshotUpdated?.Invoke(shiftSnapshot);
                     }
                     catch (Exception ex)
                     {
@@ -179,6 +196,30 @@ public sealed class TelemetryService : IAsyncDisposable
             nearby.OrderBy(car => Math.Abs(car.DeltaSeconds)).ToArray(),
             blueFlagActive);
     }
+
+
+    private ShiftSnapshot? BuildShiftSnapshot(ITelemetryClient<DynamicTelemetryData> client)
+    {
+        var playerIndex = ReadInt(client.GetValue("PlayerCarIdx"));
+        if (playerIndex is null or < 0) return null;
+        var rpm = ReadFloat(client.GetValue("RPM"));
+        if (rpm is null || !float.IsFinite(rpm.Value) || rpm.Value < 0) return null;
+        var gear = ReadInt(client.GetValue("Gear")) ?? 0;
+        var indicator = ReadFloat(client.GetValue("ShiftIndicatorPct"));
+        var profile = _carProfiles.TryGetValue(playerIndex.Value, out var found)
+            ? found : ("Current car", "unknown-car");
+        return new ShiftSnapshot(rpm.Value, gear,
+            indicator is not null && float.IsFinite(indicator.Value) ? Math.Clamp(indicator.Value, 0f, 1f) : -1,
+            profile.Name, profile.Key);
+    }
+
+    private static float? ReadFloat(object? value) => value switch
+    {
+        float number => number,
+        double number when double.IsFinite(number) => (float)number,
+        int number => number,
+        _ => null
+    };
 
     private static int? ReadInt(object? value) => value switch
     {

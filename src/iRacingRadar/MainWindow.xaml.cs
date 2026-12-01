@@ -11,6 +11,8 @@ public partial class MainWindow : Window
 {
     private readonly TelemetryService _telemetry;
     private RadarWindow? _radar;
+    private ShiftLightWindow? _shiftWindow;
+    private ShiftSnapshot? _latestShiftSnapshot;
     private readonly string _settingsPath = System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "SilentRPM", "iRacingRadar", "settings.json");
@@ -23,6 +25,9 @@ public partial class MainWindow : Window
         public int ThemeIndex { get; set; }
         public int RadarColorIndex { get; set; }
         public string CustomRadarColor { get; set; } = "#A855F7";
+        public bool ShiftTransparent { get; set; } = true;
+        public double ShiftBackgroundOpacity { get; set; } = 85;
+        public bool ShiftAlwaysOnTop { get; set; } = true;
     }
 
     private static readonly Color[] ThemeColors =
@@ -60,6 +65,12 @@ public partial class MainWindow : Window
                     : Brushes.LightGoldenrodYellow;
             }));
         };
+        _telemetry.ShiftSnapshotUpdated += snapshot =>
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                _latestShiftSnapshot = snapshot;
+                _shiftWindow?.SetSnapshot(snapshot);
+            }));
         _telemetry.SnapshotUpdated += snapshot =>
             Dispatcher.BeginInvoke(new Action(() =>
             {
@@ -81,6 +92,10 @@ public partial class MainWindow : Window
         ThemeCombo.SelectedIndex = Math.Clamp(_settings.ThemeIndex, 0, 3);
         RadarColorCombo.SelectedIndex = Math.Clamp(_settings.RadarColorIndex, 0, 7);
         CustomRadarColorText.Text = _settings.CustomRadarColor;
+        ShiftTransparentCheck.IsChecked = _settings.ShiftTransparent;
+        ShiftOpacitySlider.Value = Math.Clamp(_settings.ShiftBackgroundOpacity, 10, 100);
+        ShiftTopmostCheck.IsChecked = _settings.ShiftAlwaysOnTop;
+        ShiftOpacityText.Text = $"{ShiftOpacitySlider.Value:0}%";
         _loadingSettings = false;
     }
 
@@ -91,6 +106,9 @@ public partial class MainWindow : Window
             _settings.ThemeIndex = Math.Clamp(ThemeCombo.SelectedIndex, 0, 3);
             _settings.RadarColorIndex = Math.Clamp(RadarColorCombo.SelectedIndex, 0, 7);
             _settings.CustomRadarColor = CustomRadarColorText.Text;
+            _settings.ShiftTransparent = ShiftTransparentCheck.IsChecked == true;
+            _settings.ShiftBackgroundOpacity = ShiftOpacitySlider.Value;
+            _settings.ShiftAlwaysOnTop = ShiftTopmostCheck.IsChecked == true;
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(_settingsPath)!);
             File.WriteAllText(_settingsPath, JsonSerializer.Serialize(_settings));
         }
@@ -228,6 +246,51 @@ public partial class MainWindow : Window
         }
     }
 
+
+    private void ToggleShiftLights_Click(object sender, RoutedEventArgs e)
+    {
+        if (_shiftWindow is null)
+        {
+            _shiftWindow = new ShiftLightWindow();
+            _shiftWindow.Closed += (_, _) =>
+            {
+                _shiftWindow = null;
+                ShiftToggleButton.Content = "OPEN SHIFT LIGHT DISPLAY";
+            };
+        }
+        ConfigureShiftDisplay();
+        if (_shiftWindow.IsVisible)
+        {
+            _shiftWindow.Hide();
+            ShiftToggleButton.Content = "OPEN SHIFT LIGHT DISPLAY";
+        }
+        else
+        {
+            _shiftWindow.Show();
+            _shiftWindow.Activate();
+            ShiftToggleButton.Content = "HIDE SHIFT LIGHT DISPLAY";
+            _telemetry.Start();
+            StatusText.Text = "Starting iRacing telemetry for shift lights…";
+            StatusText.Foreground = Brushes.LightGoldenrodYellow;
+            if (_latestShiftSnapshot is not null) _shiftWindow.SetSnapshot(_latestShiftSnapshot);
+        }
+    }
+
+    private void ConfigureShiftDisplay()
+    {
+        _shiftWindow?.Configure(ShiftTransparentCheck.IsChecked == true,
+            ShiftOpacitySlider.Value / 100.0, ShiftTopmostCheck.IsChecked == true,
+            (SolidColorBrush)Resources["AccentBrush"]);
+    }
+
+    private void ShiftDisplaySetting_Changed(object sender, RoutedEventArgs e)
+    {
+        if (ShiftTransparentCheck is null || ShiftOpacitySlider is null || ShiftTopmostCheck is null) return;
+        ShiftOpacityText.Text = $"{ShiftOpacitySlider.Value:0}%";
+        ConfigureShiftDisplay();
+        if (!_loadingSettings) SaveSettings();
+    }
+
     private void ConfigureRadar()
     {
         _radar?.Configure(GetSelectedRange(), SizeSlider.Value, OpacitySlider.Value / 100.0,
@@ -285,6 +348,7 @@ public partial class MainWindow : Window
     protected override async void OnClosed(EventArgs e)
     {
         _radar?.Close();
+        _shiftWindow?.Close();
         await _telemetry.DisposeAsync();
         base.OnClosed(e);
     }
