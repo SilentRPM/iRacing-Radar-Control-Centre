@@ -41,6 +41,7 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
+        _loadingSettings = true;
         InitializeComponent();
         LoadSettings();
         ApplyTheme();
