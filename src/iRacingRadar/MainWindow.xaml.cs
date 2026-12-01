@@ -31,8 +31,7 @@ public partial class MainWindow : Window
 
     private void ToggleRadar_Click(object sender, RoutedEventArgs e)
     {
-        var selectedRange = (RangeCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "10 metres";
-        var range = double.TryParse(selectedRange.Split(' ')[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var seconds) ? seconds : 2.0;
+        var range = GetSelectedRange();
 
         if (_radar is null)
         {
@@ -50,7 +49,9 @@ public partial class MainWindow : Window
             OpacitySlider.Value / 100.0,
             TopmostCheck.IsChecked == true,
             LeftAlertCheck.IsChecked == true,
-            RightAlertCheck.IsChecked == true);
+            RightAlertCheck.IsChecked == true,
+            FrontVolumeSlider.Value / 100.0, RearVolumeSlider.Value / 100.0,
+            LeftVolumeSlider.Value / 100.0, RightVolumeSlider.Value / 100.0);
 
         if (_radar.IsVisible)
         {
@@ -68,6 +69,27 @@ public partial class MainWindow : Window
             StatusText.Text = "Starting telemetry connection…";
             StatusText.Foreground = Brushes.LightGoldenrodYellow;
         }
+    }
+
+    private void VolumeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (FrontVolumeText is null) return;
+        FrontVolumeText.Text = $"{FrontVolumeSlider.Value:0}%";
+        RearVolumeText.Text = $"{RearVolumeSlider.Value:0}%";
+        LeftVolumeText.Text = $"{LeftVolumeSlider.Value:0}%";
+        RightVolumeText.Text = $"{RightVolumeSlider.Value:0}%";
+        if (_radar?.IsVisible == true)
+            _radar.Configure(GetSelectedRange(), SizeSlider.Value, OpacitySlider.Value / 100.0,
+                TopmostCheck.IsChecked == true, LeftAlertCheck.IsChecked == true, RightAlertCheck.IsChecked == true,
+                FrontVolumeSlider.Value / 100.0, RearVolumeSlider.Value / 100.0,
+                LeftVolumeSlider.Value / 100.0, RightVolumeSlider.Value / 100.0);
+    }
+
+    private double GetSelectedRange()
+    {
+        var selected = (RangeCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "2 seconds";
+        return double.TryParse(selected.Split(' ')[0], System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out var seconds) ? seconds : 2.0;
     }
 
     protected override async void OnClosed(EventArgs e)
