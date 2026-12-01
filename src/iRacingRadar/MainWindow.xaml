@@ -135,56 +135,6 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <Style x:Key="NeonActionButton" TargetType="Button">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontWeight" Value="Black"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="#FFFF6875"/>
-            <Setter Property="Padding" Value="12,8"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Effect">
-                <Setter.Value><DropShadowEffect Color="{DynamicResource AccentBrush}" BlurRadius="20" ShadowDepth="0" Opacity="0.8"/></Setter.Value>
-            </Setter>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="ButtonFace" CornerRadius="5" BorderThickness="1"
-                                BorderBrush="{DynamicResource AccentBrush}">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="{DynamicResource AccentLightBrush}" Offset="0"/>
-                                    <GradientStop Color="{DynamicResource AccentBrush}" Offset="0.48"/>
-                                    <GradientStop Color="{DynamicResource AccentDarkBrush}" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.Background>
-                            <Grid>
-                                <Border Margin="2" CornerRadius="3" BorderBrush="#66FFFFFF" BorderThickness="0,1,0,0" VerticalAlignment="Top" Height="1"/>
-                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                  RecognizesAccessKey="True">
-                                    <ContentPresenter.Effect>
-                                        <DropShadowEffect Color="{DynamicResource AccentBrush}" BlurRadius="12" ShadowDepth="0" Opacity="1"/>
-                                    </ContentPresenter.Effect>
-                                </ContentPresenter>
-                            </Grid>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ButtonFace" Property="Opacity" Value="1"/>
-                                <Setter Property="Effect">
-                                    <Setter.Value><DropShadowEffect Color="{DynamicResource AccentBrush}" BlurRadius="28" ShadowDepth="0" Opacity="1"/></Setter.Value>
-                                </Setter>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="ButtonFace" Property="Opacity" Value="0.78"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="ButtonFace" Property="Opacity" Value="0.45"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
         <Style TargetType="Button">
             <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="Foreground" Value="White"/>
@@ -223,7 +173,6 @@
                 <Border Grid.Column="1" BorderBrush="#FF286343" BorderThickness="1" Background="#E610211A" CornerRadius="18" Padding="15,9" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
                         <Ellipse Width="9" Height="9" Fill="#FF35D477" Margin="0,0,9,0">
-                            <Ellipse.Effect><DropShadowEffect Color="#FF35D477" BlurRadius="8" ShadowDepth="0"/></Ellipse.Effect>
                         </Ellipse>
                         <TextBlock Text="iRACING CONNECTION" Foreground="#FF9AF0B9" FontSize="10" FontWeight="Bold"/>
                     </StackPanel>
@@ -237,7 +186,6 @@
 
                 <Border Grid.Column="0" Background="#D9151B22" BorderBrush="#FF303A45" BorderThickness="1" CornerRadius="13" Padding="15">
                     <Border CornerRadius="9" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" Padding="13">
-                        <Border.Effect><DropShadowEffect Color="{DynamicResource AccentBrush}" BlurRadius="17" ShadowDepth="0" Opacity="0.18"/></Border.Effect>
                         <Grid>
                             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                             <Grid>
@@ -316,12 +264,11 @@
                                     <Slider x:Name="ShiftOpacitySlider" Minimum="10" Maximum="100" Value="85" ValueChanged="ShiftDisplaySetting_Changed"/>
                                 </DockPanel>
                                 <CheckBox x:Name="ShiftTopmostCheck" Content="Keep shift display on top" IsChecked="True" Checked="ShiftDisplaySetting_Changed" Unchecked="ShiftDisplaySetting_Changed"/>
-                                <Button x:Name="ShiftToggleButton" Style="{StaticResource NeonActionButton}" Content="OPEN SHIFT LIGHT DISPLAY" Height="42" Margin="0,6,0,0" Click="ToggleShiftLights_Click" FontSize="11"/>
+                                <Button x:Name="ShiftToggleButton" Content="OPEN SHIFT LIGHT DISPLAY" Height="42" Margin="0,6,0,0" Click="ToggleShiftLights_Click" FontSize="11"/>
                                 <Border Height="1" Background="#FF39434E" Margin="0,14,0,0"/>
                             </StackPanel>
                             <StackPanel Grid.Row="2">
                                 <Button x:Name="RadarToggleButton" Style="{StaticResource NeonActionButton}" Content="◉   SHOW RADAR OVERLAY" Click="ToggleRadar_Click" Height="50" Margin="0,14,0,14" FontSize="12">
-                                    <Button.Effect><DropShadowEffect Color="{DynamicResource AccentBrush}" BlurRadius="16" ShadowDepth="0" Opacity="0.35"/></Button.Effect>
                                 </Button>
                                 <TextBlock x:Name="StatusText" Text="Telemetry: not connected" Foreground="#FFFFC36B" FontSize="10" TextWrapping="Wrap"/>
                             </StackPanel>
