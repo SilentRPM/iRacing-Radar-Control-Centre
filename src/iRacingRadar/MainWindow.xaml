@@ -50,8 +50,11 @@
     </Window.Resources>
 
     <Grid Background="{StaticResource CarbonBrush}">
-        <Rectangle Fill="#CC070A0F"/>
-        <Grid.RowDefinitions><RowDefinition Height="30"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="30"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Rectangle Grid.RowSpan="2" Fill="#CC070A0F"/>
         <Border Grid.Row="0" Background="#FF080A0E" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
             <Grid>
                 <TextBlock Text="RPM RADAR  •  RADAR PER MINUTE" Foreground="#FFB7C1CB"
