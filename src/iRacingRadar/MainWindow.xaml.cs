@@ -11,7 +11,7 @@ public partial class MainWindow : Window
 {
     private readonly TelemetryService _telemetry;
     private RadarWindow? _radar;
-    private readonly string _settingsPath = Path.Combine(
+    private readonly string _settingsPath = System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "SilentRPM", "iRacingRadar", "settings.json");
     private UserSettings _settings = new();
@@ -91,7 +91,7 @@ public partial class MainWindow : Window
             _settings.ThemeIndex = Math.Clamp(ThemeCombo.SelectedIndex, 0, 3);
             _settings.RadarColorIndex = Math.Clamp(RadarColorCombo.SelectedIndex, 0, 7);
             _settings.CustomRadarColor = CustomRadarColorText.Text;
-            Directory.CreateDirectory(Path.GetDirectoryName(_settingsPath)!);
+            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(_settingsPath)!);
             File.WriteAllText(_settingsPath, JsonSerializer.Serialize(_settings));
         }
         catch { /* A settings-file failure must not interrupt radar operation. */ }
