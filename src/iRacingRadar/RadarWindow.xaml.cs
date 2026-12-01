@@ -21,8 +21,8 @@ public partial class RadarWindow : Window
     private bool _alertsEnabled;
     private bool _wasLeftSide;
     private bool _wasRightSide;
-    private SoundPlayer _leftSideSound = CreateTone(430, 110, 0.16, true);
-    private SoundPlayer _rightSideSound = CreateTone(650, 110, 0.16, true);
+    private SoundPlayer _leftSideSound = CreateTone(430, 1000, 0.16, false);
+    private SoundPlayer _rightSideSound = CreateTone(650, 1000, 0.16, false);
     private SoundPlayer _behindSound = CreatePattern(520, 2, 140, 120, 0.55);
 
     public RadarWindow()
@@ -102,8 +102,8 @@ public partial class RadarWindow : Window
     {
         StopAllSounds();
         _leftSideSound.Dispose(); _rightSideSound.Dispose(); _behindSound.Dispose();
-        _leftSideSound = CreateTone(430, 110, left, true);
-        _rightSideSound = CreateTone(650, 110, right, true);
+        _leftSideSound = CreateTone(430, 1000, left, false);
+        _rightSideSound = CreateTone(650, 1000, right, false);
         _behindSound = CreatePattern(520, 2, 140, 120, rear);
         if (_alertsEnabled && _wasLeftSide && _leftAlerts) _leftSideSound.PlayLooping();
         if (_alertsEnabled && _wasRightSide && _rightAlerts) _rightSideSound.PlayLooping();
