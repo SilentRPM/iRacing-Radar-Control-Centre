@@ -23,8 +23,7 @@ public partial class RadarWindow : Window
     private bool _wasRightSide;
     private SoundPlayer _leftSideSound = CreateTone(430, 110, 0.16, true);
     private SoundPlayer _rightSideSound = CreateTone(650, 110, 0.16, true);
-    private SoundPlayer _behindSound = CreatePattern(520, 3, 140, 120, 0.55);
-    private SoundPlayer _aheadSound = CreatePattern(1250, 2, 65, 85, 0.55);
+    private SoundPlayer _behindSound = CreatePattern(520, 2, 140, 120, 0.55);
 
     public RadarWindow()
     {
@@ -33,12 +32,12 @@ public partial class RadarWindow : Window
     }
 
     public void Configure(double rangeSeconds, double size, double opacity, bool topmost,
-        bool leftAlerts, bool rightAlerts, double frontVolume, double rearVolume, double leftVolume, double rightVolume)
+        bool leftAlerts, bool rightAlerts, double rearVolume, double leftVolume, double rightVolume)
     {
         _rangeSeconds = Math.Clamp(rangeSeconds, 0.25, 5.0);
         _leftAlerts = leftAlerts;
         _rightAlerts = rightAlerts;
-        UpdateSoundVolumes(frontVolume, rearVolume, leftVolume, rightVolume);
+        UpdateSoundVolumes(rearVolume, leftVolume, rightVolume);
         Width = size;
         Height = size;
         Opacity = Math.Clamp(opacity, 0.4, 1.0);
@@ -85,7 +84,6 @@ public partial class RadarWindow : Window
         if (_hasPreviousSnapshot)
         {
             if (behind && !_wasCloseBehind) PlayPattern(_behindSound);
-            if (ahead && !_wasCloseAhead) PlayPattern(_aheadSound);
         }
 
         SetSideSound(_leftSideSound, _leftAlerts && left, ref _wasLeftSide);
@@ -100,16 +98,14 @@ public partial class RadarWindow : Window
     }
 
     private bool _wasCloseBehind;
-    private bool _wasCloseAhead;
 
-    private void UpdateSoundVolumes(double front, double rear, double left, double right)
+    private void UpdateSoundVolumes(double rear, double left, double right)
     {
         StopAllSounds();
-        _leftSideSound.Dispose(); _rightSideSound.Dispose(); _behindSound.Dispose(); _aheadSound.Dispose();
+        _leftSideSound.Dispose(); _rightSideSound.Dispose(); _behindSound.Dispose();
         _leftSideSound = CreateTone(430, 110, left, true);
         _rightSideSound = CreateTone(650, 110, right, true);
-        _behindSound = CreatePattern(520, 3, 140, 120, rear);
-        _aheadSound = CreatePattern(1250, 2, 65, 85, front);
+        _behindSound = CreatePattern(520, 2, 140, 120, rear);
         if (_alertsEnabled && _wasLeftSide && _leftAlerts) _leftSideSound.PlayLooping();
         if (_alertsEnabled && _wasRightSide && _rightAlerts) _rightSideSound.PlayLooping();
     }
@@ -132,7 +128,6 @@ public partial class RadarWindow : Window
         _leftSideSound.Stop();
         _rightSideSound.Stop();
         _behindSound.Stop();
-        _aheadSound.Stop();
     }
 
     private static SoundPlayer CreateTone(int frequency, int durationMs, double volume, bool repeating)
@@ -386,7 +381,6 @@ public partial class RadarWindow : Window
         _leftSideSound.Dispose();
         _rightSideSound.Dispose();
         _behindSound.Dispose();
-        _aheadSound.Dispose();
         base.OnClosed(e);
     }
 
