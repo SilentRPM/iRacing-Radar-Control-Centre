@@ -118,9 +118,20 @@ public partial class MainWindow : Window
     private void ApplyTheme()
     {
         var color = ThemeColors[Math.Clamp(ThemeCombo.SelectedIndex, 0, 3)];
+        var accentLight = BlendColor(color, Colors.White, 0.28);
+        var accentDark = BlendColor(color, Colors.Black, 0.48);
         Resources["AccentBrush"] = new SolidColorBrush(color);
         Resources["AccentSoftBrush"] = new SolidColorBrush(Color.FromArgb(90, color.R, color.G, color.B));
+        Resources["AccentDarkBrush"] = new SolidColorBrush(accentDark);
+        Resources["AccentLightBrush"] = new SolidColorBrush(accentLight);
+        Resources["AccentTextBrush"] = new SolidColorBrush(accentLight);
     }
+
+    private static Color BlendColor(Color source, Color target, double amount) =>
+        Color.FromRgb(
+            (byte)(source.R + (target.R - source.R) * amount),
+            (byte)(source.G + (target.G - source.G) * amount),
+            (byte)(source.B + (target.B - source.B) * amount));
 
     private void ApplyRadarColor()
     {

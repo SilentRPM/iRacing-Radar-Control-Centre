@@ -9,7 +9,7 @@
         <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
     </shell:WindowChrome.WindowChrome>
     <Window.Resources>
-        <SolidColorBrush x:Key="AccentBrush" Color="#FFE21B2D"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource AccentBrush}"/>
         <SolidColorBrush x:Key="AccentSoftBrush" Color="#FF54151E"/>
         <SolidColorBrush x:Key="PanelBrush" Color="#FF151A20"/>
         <SolidColorBrush x:Key="MutedBrush" Color="#FF9AA6B2"/>
@@ -38,17 +38,17 @@
         <Style TargetType="Slider">
             <Setter Property="Margin" Value="0,2,0,8"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Foreground" Value="#FFE21B2D"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Slider">
                         <Grid Height="22">
                             <Track x:Name="PART_Track" VerticalAlignment="Center" IsDirectionReversed="False">
                                 <Track.DecreaseRepeatButton>
-                                    <RepeatButton Command="Slider.DecreaseLarge" IsTabStop="False" Focusable="False" Height="4" Background="#FFE21B2D" BorderThickness="0"/>
+                                    <RepeatButton Command="Slider.DecreaseLarge" IsTabStop="False" Focusable="False" Height="4" Background="{DynamicResource AccentBrush}" BorderThickness="0"/>
                                 </Track.DecreaseRepeatButton>
                                 <Track.Thumb>
-                                    <Thumb Width="12" Height="18" Background="#FFE21B2D" BorderBrush="#FFFF6975" BorderThickness="1">
+                                    <Thumb Width="12" Height="18" Background="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource AccentLightBrush}" BorderThickness="1">
                                         <Thumb.Template>
                                             <ControlTemplate TargetType="Thumb">
                                                 <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="1"/>
@@ -72,7 +72,7 @@
             <Setter Property="Margin" Value="0,5,0,9"/>
             <Setter Property="Foreground" Value="#FFFF3545"/>
             <Setter Property="Background" Value="#FF080A0E"/>
-            <Setter Property="BorderBrush" Value="#FFE21B2D"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="8,3"/>
             <Setter Property="ItemContainerStyle">
@@ -101,7 +101,7 @@
                         <Grid>
                             <ToggleButton x:Name="DropDownToggle" Focusable="False" ClickMode="Press"
                                           IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
-                                          Background="#FF080A0E" BorderBrush="#FFE21B2D" BorderThickness="1">
+                                          Background="#FF080A0E" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1">
                                 <Grid>
                                     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="28"/></Grid.ColumnDefinitions>
                                     <ContentPresenter Margin="8,0,4,0" VerticalAlignment="Center" HorizontalAlignment="Left"
@@ -109,13 +109,13 @@
                                                       Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
                                                       ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"/>
                                     <Border Grid.Column="1" Background="Transparent">
-                                        <Path Data="M 0 0 L 4 4 L 8 0 Z" Fill="#FFFF3545" Width="8" Height="4" Stretch="Fill" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <Path Data="M 0 0 L 4 4 L 8 0 Z" Fill="{DynamicResource AccentBrush}" Width="8" Height="4" Stretch="Fill" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                 </Grid>
                             </ToggleButton>
                             <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}"
                                    AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
-                                <Border Background="#FF080A0E" BorderBrush="#FFE21B2D" BorderThickness="1" Width="{TemplateBinding ActualWidth}">
+                                <Border Background="#FF080A0E" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" Width="{TemplateBinding ActualWidth}">
                                     <ScrollViewer MaxHeight="260" CanContentScroll="True">
                                         <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
                                     </ScrollViewer>
@@ -139,7 +139,7 @@
             <Setter Property="Padding" Value="12,8"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Effect">
-                <Setter.Value><DropShadowEffect Color="#FFFF1B32" BlurRadius="20" ShadowDepth="0" Opacity="0.8"/></Setter.Value>
+                <Setter.Value><DropShadowEffect Color="{DynamicResource AccentBrush}" BlurRadius="20" ShadowDepth="0" Opacity="0.8"/></Setter.Value>
             </Setter>
             <Setter Property="Template">
                 <Setter.Value>
@@ -148,9 +148,9 @@
                                 BorderBrush="{DynamicResource AccentBrush}">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#FFFF4656" Offset="0"/>
-                                    <GradientStop Color="#FFE21B2D" Offset="0.48"/>
-                                    <GradientStop Color="#FF850D1A" Offset="1"/>
+                                    <GradientStop Color="{DynamicResource AccentLightBrush}" Offset="0"/>
+                                    <GradientStop Color="{DynamicResource AccentBrush}" Offset="0.48"/>
+                                    <GradientStop Color="{DynamicResource AccentDarkBrush}" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                             <Grid>
@@ -158,7 +158,7 @@
                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
                                                   RecognizesAccessKey="True">
                                     <ContentPresenter.Effect>
-                                        <DropShadowEffect Color="#FFFF263D" BlurRadius="12" ShadowDepth="0" Opacity="1"/>
+                                        <DropShadowEffect Color="{DynamicResource AccentBrush}" BlurRadius="12" ShadowDepth="0" Opacity="1"/>
                                     </ContentPresenter.Effect>
                                 </ContentPresenter>
                             </Grid>
@@ -167,7 +167,7 @@
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="ButtonFace" Property="Opacity" Value="1"/>
                                 <Setter Property="Effect">
-                                    <Setter.Value><DropShadowEffect Color="#FFFF263D" BlurRadius="28" ShadowDepth="0" Opacity="1"/></Setter.Value>
+                                    <Setter.Value><DropShadowEffect Color="{DynamicResource AccentBrush}" BlurRadius="28" ShadowDepth="0" Opacity="1"/></Setter.Value>
                                 </Setter>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
@@ -233,7 +233,7 @@
 
                 <Border Grid.Column="0" Background="#D9151B22" BorderBrush="#FF303A45" BorderThickness="1" CornerRadius="13" Padding="15">
                     <Border CornerRadius="9" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" Padding="13">
-                        <Border.Effect><DropShadowEffect Color="#FFE21B2D" BlurRadius="17" ShadowDepth="0" Opacity="0.18"/></Border.Effect>
+                        <Border.Effect><DropShadowEffect Color="{DynamicResource AccentBrush}" BlurRadius="17" ShadowDepth="0" Opacity="0.18"/></Border.Effect>
                         <Grid>
                             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                             <Grid>
@@ -317,7 +317,7 @@
                             </StackPanel>
                             <StackPanel Grid.Row="2">
                                 <Button x:Name="RadarToggleButton" Style="{StaticResource NeonActionButton}" Content="◉   SHOW RADAR OVERLAY" Click="ToggleRadar_Click" Height="50" Margin="0,14,0,14" FontSize="12">
-                                    <Button.Effect><DropShadowEffect Color="#FFE21B2D" BlurRadius="16" ShadowDepth="0" Opacity="0.35"/></Button.Effect>
+                                    <Button.Effect><DropShadowEffect Color="{DynamicResource AccentBrush}" BlurRadius="16" ShadowDepth="0" Opacity="0.35"/></Button.Effect>
                                 </Button>
                                 <TextBlock x:Name="StatusText" Text="Telemetry: not connected" Foreground="#FFFFC36B" FontSize="10" TextWrapping="Wrap"/>
                             </StackPanel>
