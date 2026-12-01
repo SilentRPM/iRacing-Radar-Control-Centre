@@ -32,10 +32,14 @@ public partial class RadarWindow : Window
     public RadarWindow()
     {
         InitializeComponent();
-        _blueFlagVoice.SetOutputToDefaultAudioDevice();
-        var maleVoice = _blueFlagVoice.GetInstalledVoices().FirstOrDefault(v => v.Enabled && v.VoiceInfo.Gender == VoiceGender.Male);
-        if (maleVoice is not null) _blueFlagVoice.SelectVoice(maleVoice.VoiceInfo.Name);
-        _blueFlagVoice.Rate = 0;
+        try
+        {
+            _blueFlagVoice.SetOutputToDefaultAudioDevice();
+            var maleVoice = _blueFlagVoice.GetInstalledVoices().FirstOrDefault(v => v.Enabled && v.VoiceInfo.Gender == VoiceGender.Male);
+            if (maleVoice is not null) _blueFlagVoice.SelectVoice(maleVoice.VoiceInfo.Name);
+            _blueFlagVoice.Rate = 0;
+        }
+        catch { /* Keep the radar usable if Windows speech is unavailable. */ }
         Loaded += (_, _) => DrawRadar();
     }
 
@@ -68,6 +72,21 @@ public partial class RadarWindow : Window
             _wasBlueFlag = false;
             _blueFlagVoice.SpeakAsyncCancelAll();
             _hasPreviousSnapshot = false;
+        }
+    }
+
+    public void SetBlueFlagAlertEnabled(bool enabled)
+    {
+        _blueFlagAlertEnabled = enabled;
+        if (!enabled)
+        {
+            _blueFlagVoice.SpeakAsyncCancelAll();
+            _wasBlueFlag = _snapshot?.BlueFlagActive ?? false;
+        }
+        else if (_snapshot?.BlueFlagActive == true)
+        {
+            _wasBlueFlag = true;
+            SpeakBlueFlag();
         }
     }
 
