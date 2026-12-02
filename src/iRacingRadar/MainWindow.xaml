@@ -323,7 +323,7 @@
                                 <Button x:Name="RadarToggleButton" Style="{StaticResource NeonActionButton}" Content="◉   SHOW RADAR OVERLAY" Click="ToggleRadar_Click" Height="50" Margin="0,14,0,14" FontSize="12">
                                     <Button.Effect><DropShadowEffect Color="{DynamicResource AccentColor}" BlurRadius="16" ShadowDepth="0" Opacity="0.35"/></Button.Effect>
                                 </Button>
-                                <TextBlock x:Name="StatusText" Text="Telemetry: not connected" Foreground="#FFFFC36B" FontSize="10" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="StatusText" Text="Telemetry: not connected" Visibility="Collapsed" Foreground="#FFFFC36B" FontSize="10" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Grid>
                     </Border>
