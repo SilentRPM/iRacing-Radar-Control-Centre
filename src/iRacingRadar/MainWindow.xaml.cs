@@ -13,6 +13,7 @@ public partial class MainWindow : Window
     private RadarWindow? _radar;
     private ShiftLightWindow? _shiftWindow;
     private ShiftSnapshot? _latestShiftSnapshot;
+    private int _lastPreviewPosition = -1;
     private readonly string _settingsPath = System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "SilentRPM", "iRacingRadar", "settings.json");
@@ -87,7 +88,11 @@ public partial class MainWindow : Window
             Dispatcher.BeginInvoke(new Action(() =>
             {
                 _radar?.SetSnapshot(snapshot);
-                BuildRadarPreview(snapshot.PlayerRacePosition);
+                if (snapshot.PlayerRacePosition != _lastPreviewPosition)
+                {
+                    _lastPreviewPosition = snapshot.PlayerRacePosition;
+                    BuildRadarPreview(snapshot.PlayerRacePosition);
+                }
             }));
     }
 

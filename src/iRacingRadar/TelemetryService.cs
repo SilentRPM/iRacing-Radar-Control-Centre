@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Globalization;
 using Microsoft.Extensions.Logging.Abstractions;
 using SVappsLAB.iRacingTelemetrySDK;
@@ -31,6 +32,8 @@ public sealed class TelemetryService : IAsyncDisposable
     private readonly ConcurrentDictionary<int, (string Name, string Key)> _carProfiles = new();
     private float? _shiftLightFirstRpm;
     private float? _shiftLightLastRpm;
+    private long _lastRadarPublish;
+    private long _lastShiftPublish;
 
     public event Action<string>? StatusChanged;
     public event Action<RadarSnapshot>? SnapshotUpdated;
@@ -95,12 +98,24 @@ public sealed class TelemetryService : IAsyncDisposable
                 {
                     try
                     {
-                        var snapshot = BuildSnapshot(client);
-                        if (snapshot is not null)
-                            SnapshotUpdated?.Invoke(snapshot);
-                        var shiftSnapshot = BuildShiftSnapshot(client);
-                        if (shiftSnapshot is not null)
-                            ShiftSnapshotUpdated?.Invoke(shiftSnapshot);
+                        // The SDK can deliver telemetry many times per second. Keep
+                        // expensive radar layout/drawing work to 10 Hz and shift lights
+                        // to 30 Hz instead of flooding the WPF dispatcher every tick.
+                        var now = Stopwatch.GetTimestamp();
+                        if (Stopwatch.GetElapsedTime(_lastRadarPublish, now) >= TimeSpan.FromMilliseconds(100))
+                        {
+                            _lastRadarPublish = now;
+                            var snapshot = BuildSnapshot(client);
+                            if (snapshot is not null)
+                                SnapshotUpdated?.Invoke(snapshot);
+                        }
+                        if (Stopwatch.GetElapsedTime(_lastShiftPublish, now) >= TimeSpan.FromMilliseconds(33))
+                        {
+                            _lastShiftPublish = now;
+                            var shiftSnapshot = BuildShiftSnapshot(client);
+                            if (shiftSnapshot is not null)
+                                ShiftSnapshotUpdated?.Invoke(shiftSnapshot);
+                        }
                     }
                     catch (Exception ex)
                     {
