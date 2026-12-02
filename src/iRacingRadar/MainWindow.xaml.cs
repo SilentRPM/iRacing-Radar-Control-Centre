@@ -59,10 +59,22 @@ public partial class MainWindow : Window
             Dispatcher.BeginInvoke(new Action(() =>
             {
                 StatusText.Text = status;
-                StatusText.Foreground = status.StartsWith("Connected", StringComparison.OrdinalIgnoreCase) ||
-                                        status.StartsWith("Session", StringComparison.OrdinalIgnoreCase)
-                    ? Brushes.LightGreen
-                    : Brushes.LightGoldenrodYellow;
+                var detected = status.StartsWith("Connected", StringComparison.OrdinalIgnoreCase) ||
+                               status.StartsWith("Session", StringComparison.OrdinalIgnoreCase);
+                StatusText.Foreground = detected ? Brushes.LightGreen : Brushes.LightGoldenrodYellow;
+                TelemetryStatusLabel.Text = detected ? "TELEMETRY DETECTED" : "TELEMETRY NOT DETECTED";
+                TelemetryStatusLabel.Foreground = detected
+                    ? new SolidColorBrush(Color.FromRgb(154, 240, 185))
+                    : new SolidColorBrush(Color.FromRgb(255, 213, 138));
+                TelemetryStatusDot.Fill = detected
+                    ? new SolidColorBrush(Color.FromRgb(53, 212, 119))
+                    : new SolidColorBrush(Color.FromRgb(255, 196, 92));
+                TelemetryStatusBorder.BorderBrush = detected
+                    ? new SolidColorBrush(Color.FromRgb(40, 99, 67))
+                    : new SolidColorBrush(Color.FromRgb(118, 90, 39));
+                TelemetryStatusBorder.Background = detected
+                    ? new SolidColorBrush(Color.FromArgb(230, 16, 33, 26))
+                    : new SolidColorBrush(Color.FromArgb(230, 33, 27, 16));
             }));
         };
         _telemetry.ShiftSnapshotUpdated += snapshot =>
