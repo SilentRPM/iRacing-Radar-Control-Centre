@@ -259,17 +259,17 @@
                         <StackPanel>
                             <TextBlock Text="RADAR SETTINGS" FontSize="12" FontWeight="Black" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,9"/>
                             <TextBlock Text="Radar range" Foreground="#FFC3CDD7" FontSize="11"/>
-                            <ComboBox x:Name="RangeCombo" SelectedIndex="2">
+                            <ComboBox x:Name="RangeCombo" SelectedIndex="2" SelectionChanged="RadarSetting_Changed">
                                 <ComboBoxItem Content="0.5 seconds"/><ComboBoxItem Content="1 second"/><ComboBoxItem Content="2 seconds"/><ComboBoxItem Content="3 seconds"/><ComboBoxItem Content="5 seconds"/>
                             </ComboBox>
                             <TextBlock Text="Window opacity" Foreground="#FFC3CDD7" FontSize="11"/>
-                            <Slider x:Name="OpacitySlider" Minimum="40" Maximum="100" Value="90"/>
+                            <Slider x:Name="OpacitySlider" Minimum="40" Maximum="100" Value="90" ValueChanged="VolumeSlider_ValueChanged"/>
                             <Separator Background="#FF38434E" Margin="0,3,0,8"/>
                             <TextBlock Text="DISPLAY OPTIONS" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
-                            <CheckBox x:Name="TopmostCheck" Content="Keep radar always on top" IsChecked="True"/>
-                            <CheckBox x:Name="LeftAlertCheck" Content="Left-side proximity alerts" IsChecked="True"/>
-                            <CheckBox x:Name="RightAlertCheck" Content="Right-side proximity alerts" IsChecked="True"/>
-                            <CheckBox x:Name="BlueFlagAlertCheck" Content="Blue flag voice alert" IsChecked="True" Checked="BlueFlagAlertCheck_Changed" Unchecked="BlueFlagAlertCheck_Changed"/>
+                            <CheckBox x:Name="TopmostCheck" Content="Keep radar always on top" IsChecked="True" Checked="RadarSetting_Changed" Unchecked="RadarSetting_Changed"/>
+                            <CheckBox x:Name="LeftAlertCheck" Content="Left-side proximity alerts" IsChecked="True" Checked="RadarSetting_Changed" Unchecked="RadarSetting_Changed"/>
+                            <CheckBox x:Name="RightAlertCheck" Content="Right-side proximity alerts" IsChecked="True" Checked="RadarSetting_Changed" Unchecked="RadarSetting_Changed"/>
+                            <CheckBox x:Name="BlueFlagAlertCheck" Content="Blue flag voice alert" IsChecked="True" Checked="RadarSetting_Changed" Unchecked="RadarSetting_Changed"/>
                             <TextBlock Text="Blue flag voice volume" FontSize="11" Foreground="#FFC3CDD7" Margin="0,5,0,0"/>
                             <DockPanel>
                                 <TextBlock x:Name="BlueFlagVolumeText" Text="80%" Width="38" DockPanel.Dock="Right" TextAlignment="Right" Foreground="{DynamicResource AccentBrush}"/>

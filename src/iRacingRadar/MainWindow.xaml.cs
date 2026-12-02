@@ -28,6 +28,16 @@ public partial class MainWindow : Window
         public string CustomRadarColor { get; set; } = "#A855F7";
         public bool ShiftTransparent { get; set; } = true;
         public bool ShiftAlwaysOnTop { get; set; } = true;
+        public int RadarRangeIndex { get; set; } = 2;
+        public double RadarOpacity { get; set; } = 90;
+        public bool RadarAlwaysOnTop { get; set; } = true;
+        public bool LeftAlerts { get; set; } = true;
+        public bool RightAlerts { get; set; } = true;
+        public bool BlueFlagAlert { get; set; } = true;
+        public double RearVolume { get; set; } = 55;
+        public double LeftVolume { get; set; } = 16;
+        public double RightVolume { get; set; } = 16;
+        public double BlueFlagVolume { get; set; } = 80;
     }
 
     private static readonly Color[] ThemeColors =
@@ -110,6 +120,20 @@ public partial class MainWindow : Window
         CustomRadarColorText.Text = _settings.CustomRadarColor;
         ShiftTransparentCheck.IsChecked = _settings.ShiftTransparent;
         ShiftTopmostCheck.IsChecked = _settings.ShiftAlwaysOnTop;
+        RangeCombo.SelectedIndex = Math.Clamp(_settings.RadarRangeIndex, 0, 4);
+        OpacitySlider.Value = Math.Clamp(_settings.RadarOpacity, 40, 100);
+        TopmostCheck.IsChecked = _settings.RadarAlwaysOnTop;
+        LeftAlertCheck.IsChecked = _settings.LeftAlerts;
+        RightAlertCheck.IsChecked = _settings.RightAlerts;
+        BlueFlagAlertCheck.IsChecked = _settings.BlueFlagAlert;
+        RearVolumeSlider.Value = Math.Clamp(_settings.RearVolume, 0, 100);
+        LeftVolumeSlider.Value = Math.Clamp(_settings.LeftVolume, 0, 100);
+        RightVolumeSlider.Value = Math.Clamp(_settings.RightVolume, 0, 100);
+        BlueFlagVolumeSlider.Value = Math.Clamp(_settings.BlueFlagVolume, 0, 100);
+        RearVolumeText.Text = $"{RearVolumeSlider.Value:0}%";
+        LeftVolumeText.Text = $"{LeftVolumeSlider.Value:0}%";
+        RightVolumeText.Text = $"{RightVolumeSlider.Value:0}%";
+        BlueFlagVolumeText.Text = $"{BlueFlagVolumeSlider.Value:0}%";
         _loadingSettings = false;
     }
 
@@ -122,6 +146,16 @@ public partial class MainWindow : Window
             _settings.CustomRadarColor = CustomRadarColorText.Text;
             _settings.ShiftTransparent = ShiftTransparentCheck.IsChecked == true;
             _settings.ShiftAlwaysOnTop = ShiftTopmostCheck.IsChecked == true;
+            _settings.RadarRangeIndex = Math.Clamp(RangeCombo.SelectedIndex, 0, 4);
+            _settings.RadarOpacity = OpacitySlider.Value;
+            _settings.RadarAlwaysOnTop = TopmostCheck.IsChecked == true;
+            _settings.LeftAlerts = LeftAlertCheck.IsChecked == true;
+            _settings.RightAlerts = RightAlertCheck.IsChecked == true;
+            _settings.BlueFlagAlert = BlueFlagAlertCheck.IsChecked == true;
+            _settings.RearVolume = RearVolumeSlider.Value;
+            _settings.LeftVolume = LeftVolumeSlider.Value;
+            _settings.RightVolume = RightVolumeSlider.Value;
+            _settings.BlueFlagVolume = BlueFlagVolumeSlider.Value;
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(_settingsPath)!);
             File.WriteAllText(_settingsPath, JsonSerializer.Serialize(_settings));
         }
@@ -334,12 +368,21 @@ public partial class MainWindow : Window
         RightVolumeText.Text = $"{RightVolumeSlider.Value:0}%";
         BlueFlagVolumeText.Text = $"{BlueFlagVolumeSlider.Value:0}%";
         if (_radar?.IsVisible == true) ConfigureRadar();
+        if (!_loadingSettings) SaveSettings();
+    }
+
+    private void RadarSetting_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loadingSettings || RangeCombo is null || OpacitySlider is null) return;
+        if (_radar?.IsVisible == true) ConfigureRadar();
+        SaveSettings();
     }
 
     private void BlueFlagAlertCheck_Changed(object sender, RoutedEventArgs e)
     {
         if (BlueFlagAlertCheck is null || _radar is null) return;
         _radar.SetBlueFlagAlertEnabled(BlueFlagAlertCheck.IsChecked == true);
+        if (!_loadingSettings) SaveSettings();
     }
 
     private double GetSelectedRange()
