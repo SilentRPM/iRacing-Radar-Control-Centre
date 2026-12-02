@@ -22,12 +22,13 @@ public partial class RadarWindow : Window
     private bool _alertsEnabled;
     private bool _wasLeftSide;
     private bool _wasRightSide;
+    private bool _wasTrafficPresent;
+    private DateTime? _clearSinceUtc;
     private Color _radarColor = Color.FromRgb(48, 188, 235);
     private SoundPlayer _leftSideSound = CreateSidePattern(430, new[] { 130 }, 570, 0.16);
     private SoundPlayer _rightSideSound = CreateSidePattern(720, new[] { 75, 75 }, 440, 0.16);
-    private SoundPlayer _leftClearSound = CreateTone(900, 90, 0.08, false);
-    private SoundPlayer _rightClearSound = CreateTone(1050, 90, 0.08, false);
     private SoundPlayer _behindSound = CreatePattern(520, 2, 140, 120, 0.55);
+    private SoundPlayer _allClearSound = CreateTone(1180, 110, 0.16, false);
     private readonly SpeechSynthesizer _blueFlagVoice = new();
     private bool _blueFlagAlertEnabled = true;
     private bool _wasBlueFlag;
@@ -79,6 +80,8 @@ public partial class RadarWindow : Window
             StopAllSounds();
             _wasLeftOccupied = _wasRightOccupied = _wasClose = false;
             _wasLeftSide = _wasRightSide = false;
+            _wasTrafficPresent = false;
+            _clearSinceUtc = null;
             _wasBlueFlag = false;
             _blueFlagVoice.SpeakAsyncCancelAll();
             _hasPreviousSnapshot = false;
@@ -123,8 +126,28 @@ public partial class RadarWindow : Window
         }
         if (_blueFlagAlertEnabled && blueFlag && !_wasBlueFlag) SpeakBlueFlag();
         if (_hasPreviousSnapshot && behind && !_wasCloseBehind) PlayPattern(_behindSound);
-        SetSideSound(_leftSideSound, _leftClearSound, _leftAlerts && left, ref _wasLeftSide);
-        SetSideSound(_rightSideSound, _rightClearSound, _rightAlerts && right, ref _wasRightSide);
+        SetSideSound(_leftSideSound, _leftAlerts && left, ref _wasLeftSide);
+        SetSideSound(_rightSideSound, _rightAlerts && right, ref _wasRightSide);
+
+        // Give side/rear occupancy a short settling period so a momentary telemetry
+        // flicker cannot produce a misleading all-clear confirmation.
+        var trafficPresent = left || right || behind;
+        if (trafficPresent)
+        {
+            _wasTrafficPresent = true;
+            _clearSinceUtc = null;
+        }
+        else if (_wasTrafficPresent)
+        {
+            _clearSinceUtc ??= DateTime.UtcNow;
+            if (DateTime.UtcNow - _clearSinceUtc.Value >= TimeSpan.FromMilliseconds(350))
+            {
+                PlayPattern(_allClearSound);
+                _wasTrafficPresent = false;
+                _clearSinceUtc = null;
+            }
+        }
+
         _wasCloseBehind = behind; _wasBlueFlag = blueFlag;
         _wasLeftOccupied = left; _wasRightOccupied = right; _wasClose = ahead;
         _hasPreviousSnapshot = true;
@@ -136,24 +159,19 @@ public partial class RadarWindow : Window
     {
         StopAllSounds();
         _leftSideSound.Dispose(); _rightSideSound.Dispose();
-        _leftClearSound.Dispose(); _rightClearSound.Dispose(); _behindSound.Dispose();
+        _behindSound.Dispose(); _allClearSound.Dispose();
         _leftSideSound = CreateSidePattern(430, new[] { 130 }, 570, left);
         _rightSideSound = CreateSidePattern(720, new[] { 75, 75 }, 440, right);
-        _leftClearSound = CreateTone(900, 90, left * 0.5, false);
-        _rightClearSound = CreateTone(1050, 90, right * 0.5, false);
         _behindSound = CreatePattern(520, 2, 140, 120, rear);
+        _allClearSound = CreateTone(1180, 110, rear * 0.3, false);
         if (_alertsEnabled && _wasLeftSide && _leftAlerts) _leftSideSound.PlayLooping();
         if (_alertsEnabled && _wasRightSide && _rightAlerts) _rightSideSound.PlayLooping();
     }
 
-    private static void SetSideSound(SoundPlayer player, SoundPlayer clearSound, bool active, ref bool wasActive)
+    private static void SetSideSound(SoundPlayer player, bool active, ref bool wasActive)
     {
         if (active && !wasActive) player.PlayLooping();
-        else if (!active && wasActive)
-        {
-            player.Stop();
-            try { clearSound.Play(); } catch (InvalidOperationException) { }
-        }
+        else if (!active && wasActive) player.Stop();
         wasActive = active;
     }
 
@@ -163,7 +181,7 @@ public partial class RadarWindow : Window
         catch (InvalidOperationException) { }
     }
     private void PlayPattern(SoundPlayer player) { try { player.Play(); } catch (InvalidOperationException) { } }
-    private void StopAllSounds() { _leftSideSound.Stop(); _rightSideSound.Stop(); _behindSound.Stop(); }
+    private void StopAllSounds() { _leftSideSound.Stop(); _rightSideSound.Stop(); _behindSound.Stop(); _allClearSound.Stop(); }
 
     private static SoundPlayer CreateTone(int frequency, int durationMs, double volume, bool repeating)
     {
@@ -398,7 +416,7 @@ public partial class RadarWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         StopAllSounds(); _leftSideSound.Dispose(); _rightSideSound.Dispose();
-        _leftClearSound.Dispose(); _rightClearSound.Dispose(); _behindSound.Dispose(); _blueFlagVoice.Dispose();
+        _behindSound.Dispose(); _allClearSound.Dispose(); _blueFlagVoice.Dispose();
         base.OnClosed(e);
     }
     private void Overlay_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
