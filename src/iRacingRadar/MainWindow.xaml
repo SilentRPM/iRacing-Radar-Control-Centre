@@ -308,11 +308,6 @@
                                 <Border Height="1" Background="#FF39434E" Margin="0,14,0,12"/>
                                 <TextBlock Text="SHIFT LIGHT DISPLAY" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                                 <CheckBox x:Name="ShiftTransparentCheck" Content="Transparent background" IsChecked="True" Checked="ShiftDisplaySetting_Changed" Unchecked="ShiftDisplaySetting_Changed"/>
-                                <TextBlock Text="Background opacity" FontSize="10" Foreground="#FFC3CDD7"/>
-                                <DockPanel>
-                                    <TextBlock x:Name="ShiftOpacityText" Text="85%" Width="38" DockPanel.Dock="Right" TextAlignment="Right" Foreground="{DynamicResource AccentBrush}"/>
-                                    <Slider x:Name="ShiftOpacitySlider" Minimum="10" Maximum="100" Value="85" ValueChanged="ShiftDisplaySetting_Changed"/>
-                                </DockPanel>
                                 <CheckBox x:Name="ShiftTopmostCheck" Content="Keep shift display on top" IsChecked="True" Checked="ShiftDisplaySetting_Changed" Unchecked="ShiftDisplaySetting_Changed"/>
                                 <Button x:Name="ShiftToggleButton" Style="{StaticResource NeonActionButton}" Content="OPEN SHIFT LIGHT DISPLAY" Height="42" Margin="0,6,0,0" Click="ToggleShiftLights_Click" FontSize="11"/>
                                 <Border Height="1" Background="#FF39434E" Margin="0,14,0,0"/>
