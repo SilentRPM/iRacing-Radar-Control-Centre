@@ -262,8 +262,6 @@
                             <ComboBox x:Name="RangeCombo" SelectedIndex="2">
                                 <ComboBoxItem Content="0.5 seconds"/><ComboBoxItem Content="1 second"/><ComboBoxItem Content="2 seconds"/><ComboBoxItem Content="3 seconds"/><ComboBoxItem Content="5 seconds"/>
                             </ComboBox>
-                            <TextBlock Text="Radar size" Foreground="#FFC3CDD7" FontSize="11"/>
-                            <Slider x:Name="SizeSlider" Minimum="220" Maximum="440" Value="340"/>
                             <TextBlock Text="Window opacity" Foreground="#FFC3CDD7" FontSize="11"/>
                             <Slider x:Name="OpacitySlider" Minimum="40" Maximum="100" Value="90"/>
                             <Separator Background="#FF38434E" Margin="0,3,0,8"/>

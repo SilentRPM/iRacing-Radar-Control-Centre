@@ -14,10 +14,10 @@ public partial class ShiftLightWindow : Window
         _lights.AddRange(ShiftLightsPanel.Children.OfType<Ellipse>());
     }
 
-    public void Configure(bool transparent, double backgroundOpacity, bool topmost, SolidColorBrush accent)
+    public void Configure(bool transparent, bool topmost, SolidColorBrush accent)
     {
         Topmost = topmost;
-        byte alpha = transparent ? (byte)0 : (byte)Math.Round(Math.Clamp(backgroundOpacity, 0, 1) * 217);
+        byte alpha = transparent ? (byte)0 : (byte)Math.Round(0.85 * 217);
         DisplayPanel.Background = new SolidColorBrush(Color.FromArgb(alpha, 11, 16, 23));
         DisplayPanel.BorderBrush = new SolidColorBrush(Color.FromArgb(transparent ? (byte)0 : (byte)190, accent.Color.R, accent.Color.G, accent.Color.B));
     }

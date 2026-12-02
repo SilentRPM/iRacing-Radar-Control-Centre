@@ -27,7 +27,6 @@ public partial class MainWindow : Window
         public int RadarColorIndex { get; set; }
         public string CustomRadarColor { get; set; } = "#A855F7";
         public bool ShiftTransparent { get; set; } = true;
-        public double ShiftBackgroundOpacity { get; set; } = 85;
         public bool ShiftAlwaysOnTop { get; set; } = true;
     }
 
@@ -110,9 +109,7 @@ public partial class MainWindow : Window
         RadarColorCombo.SelectedIndex = Math.Clamp(_settings.RadarColorIndex, 0, 7);
         CustomRadarColorText.Text = _settings.CustomRadarColor;
         ShiftTransparentCheck.IsChecked = _settings.ShiftTransparent;
-        ShiftOpacitySlider.Value = Math.Clamp(_settings.ShiftBackgroundOpacity, 10, 100);
         ShiftTopmostCheck.IsChecked = _settings.ShiftAlwaysOnTop;
-        ShiftOpacityText.Text = $"{ShiftOpacitySlider.Value:0}%";
         _loadingSettings = false;
     }
 
@@ -124,7 +121,6 @@ public partial class MainWindow : Window
             _settings.RadarColorIndex = Math.Clamp(RadarColorCombo.SelectedIndex, 0, 7);
             _settings.CustomRadarColor = CustomRadarColorText.Text;
             _settings.ShiftTransparent = ShiftTransparentCheck.IsChecked == true;
-            _settings.ShiftBackgroundOpacity = ShiftOpacitySlider.Value;
             _settings.ShiftAlwaysOnTop = ShiftTopmostCheck.IsChecked == true;
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(_settingsPath)!);
             File.WriteAllText(_settingsPath, JsonSerializer.Serialize(_settings));
@@ -310,21 +306,19 @@ public partial class MainWindow : Window
     private void ConfigureShiftDisplay()
     {
         _shiftWindow?.Configure(ShiftTransparentCheck.IsChecked == true,
-            ShiftOpacitySlider.Value / 100.0, ShiftTopmostCheck.IsChecked == true,
-            (SolidColorBrush)Resources["AccentBrush"]);
+            ShiftTopmostCheck.IsChecked == true, (SolidColorBrush)Resources["AccentBrush"]);
     }
 
     private void ShiftDisplaySetting_Changed(object sender, RoutedEventArgs e)
     {
-        if (ShiftTransparentCheck is null || ShiftOpacitySlider is null || ShiftTopmostCheck is null) return;
-        ShiftOpacityText.Text = $"{ShiftOpacitySlider.Value:0}%";
+        if (ShiftTransparentCheck is null || ShiftTopmostCheck is null) return;
         ConfigureShiftDisplay();
         if (!_loadingSettings) SaveSettings();
     }
 
     private void ConfigureRadar()
     {
-        _radar?.Configure(GetSelectedRange(), SizeSlider.Value, OpacitySlider.Value / 100.0,
+        _radar?.Configure(GetSelectedRange(), 340, OpacitySlider.Value / 100.0,
             TopmostCheck.IsChecked == true, LeftAlertCheck.IsChecked == true, RightAlertCheck.IsChecked == true,
             RearVolumeSlider.Value / 100.0, LeftVolumeSlider.Value / 100.0, RightVolumeSlider.Value / 100.0,
             BlueFlagAlertCheck.IsChecked == true, BlueFlagVolumeSlider.Value / 100.0, _radarColor);
